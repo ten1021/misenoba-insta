@@ -713,7 +713,14 @@ em.chgm{font-style:normal;font-size:12px;font-weight:800;color:#FFB45C;margin-le
 .dev .skin i:nth-child(1),.dev .skin i:nth-child(2){top:12px}
 .dev .sh-hd{padding-top:26px!important}
 .side{display:none}
-.dev-pc{--sw:min(560px,42vw)}
+.dev-pc{--sw:calc(50vw - 28px)}
+.sph{display:none}
+.dev-pc.split .sph{display:block;position:absolute;top:132px;bottom:16px;right:calc(var(--sw) + 14px);width:16px;z-index:45;cursor:col-resize;touch-action:none}
+.sph::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;border-radius:2px;background:rgba(143,176,255,.0);transition:background .2s}
+.sph::after{content:"";position:absolute;left:4px;top:50%;width:8px;height:44px;margin-top:-22px;border-radius:6px;background:rgba(143,176,255,.35);transition:background .2s,height .2s}
+.sph:hover::before,.sph.drag::before{background:rgba(143,176,255,.45)}.sph:hover::after,.sph.drag::after{background:#5B7BFF;height:60px;margin-top:-30px}
+.white .sph::after{background:rgba(47,107,255,.25)}.white .sph:hover::before,.white .sph.drag::before{background:rgba(47,107,255,.35)}
+html.sdrag,html.sdrag *{cursor:col-resize!important;user-select:none!important}
 .dev-tab{--sw:calc(100vw - 32px)}
 .dev-tab.split{--sw:calc(100vw - 480px)}
 .dev-tab:not(.split) .side{display:none!important}
@@ -741,7 +748,7 @@ em.chgm{font-style:normal;font-size:12px;font-weight:800;color:#FFB45C;margin-le
   </div>
   <div class="ttl"><h2>機能</h2></div>
   <div class="crumb" id="crumb">機能 › <span></span></div><div class="hm hmb" id="hmb" title="ホームへ"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.6V20h12V9.6"/><path d="M10 20v-5h4v5"/></svg><small>ホーム</small></div>
-  <div class="hub" id="hub">
+  <div class="sph" id="sph" title="左右に動かすと大きさが変わります（2回押すと元に戻る）"></div><div class="hub" id="hub">
     <div class="inner" id="inner"><svg id="lines"></svg>
     <div class="orb" id="orb"><i></i><i></i></div><div class="gauge" id="gauge"><svg viewBox="0 0 200 200"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4C8DFF"/><stop offset="1" stop-color="#9B7BFF"/></linearGradient></defs><circle class="trk" cx="100" cy="100" r="76"/><circle class="arc" id="garc" cx="100" cy="100" r="76"/></svg><div class="tk"><svg viewBox="0 0 200 200"><circle class="tic" cx="100" cy="100" r="84"/></svg></div></div><div class="core ok" id="core"><canvas id="pc" width="256" height="256"></canvas><div class="cap"><b id="capb">AI</b><small>‹ もどる</small></div></div>
     <div class="add" id="add">＋ 機能を追加</div>
@@ -2226,6 +2233,15 @@ FN.lockMsg=()=>toast('経営者はいつもオンです（変えられません�
 function FSN(){let ifr=true;try{ifr=window.self!==window.top}catch(x){}const m=document.createElement('div');m.id='fsn';const E=LANG==='en';
  m.innerHTML=E?('<div><b>Full screen is not available here</b>'+(ifr?'This sample is open inside claude.ai, so full screen is blocked.<ol><li>Use “…” at the top right → hide the header for this session to get more space</li><li>On phones and tablets, use Share → Add to Home Screen to open it almost full screen (inside claude.ai it is saved as a claude.ai page)</li></ol>':'This browser does not support full screen.<ol><li>Use Share → Add to Home Screen to open it almost full screen</li></ol>')+'<button>Close</button></div>'):'<div><b>ここでは全画面にできません</b>'+(ifr?'この見本は claude.ai の中で開いているため、全画面の機能が止められています。<ol><li>右上の「…」→「このセッションではヘッダーを非表示」で、上の帯が消えて広く見られます</li><li>スマホ・タブレットは、ブラウザの共有から「ホーム画面に追加」して開くと、全画面に近い形で見られます（claude.ai の中では claude.ai のページとして登録されます）</li></ol>':'この端末のブラウザは全画面に対応していません。<ol><li>共有から「ホーム画面に追加」して開くと、全画面に近い形で見られます</li></ol>')+'<button>閉じる</button></div>';
  if(document.querySelector('.white'))m.classList.add('w');m.onclick=e=>{e.stopPropagation();if(e.target===m||e.target.tagName==='BUTTON')m.remove()};document.body.appendChild(m)}
+(function(){const h=document.getElementById('sph');if(!h)return;const R=document.documentElement;let on=false,raf=0;
+ const clamp=x=>Math.max(440,Math.min(innerWidth-540,x));
+ const apply=x=>{R.style.setProperty('--sw',clamp(x)+'px');if(!raf)raf=requestAnimationFrame(()=>{raf=0;geo();place();if(typeof fitT==='function')fitT()})};
+ h.addEventListener('pointerdown',e=>{if(!R.classList.contains('dev-pc'))return;on=true;h.setPointerCapture(e.pointerId);h.classList.add('drag');R.classList.add('sdrag');e.preventDefault()});
+ h.addEventListener('pointermove',e=>{if(on)apply(innerWidth-e.clientX-22)});
+ const end=()=>{if(!on)return;on=false;h.classList.remove('drag');R.classList.remove('sdrag')};
+ h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+ h.addEventListener('dblclick',()=>{R.style.removeProperty('--sw');geo();place();if(typeof fitT==='function')fitT()});
+ addEventListener('resize',()=>{const v=R.style.getPropertyValue('--sw');if(v)apply(parseFloat(v))})})();
 </script>
 </body>
 </html>
