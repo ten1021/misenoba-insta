@@ -715,7 +715,7 @@ em.chgm{font-style:normal;font-size:12px;font-weight:800;color:#FFB45C;margin-le
 .side{display:none}
 .dev-pc{--sw:calc(50vw - 28px)}
 .sph{display:none}
-.dev-pc.split .sph{display:block;position:absolute;top:132px;bottom:16px;right:calc(var(--sw) + 14px);width:16px;z-index:45;cursor:col-resize;touch-action:none}
+.dev-pc.split .sph,.dev-tab.split .sph{display:block;position:absolute;top:132px;bottom:16px;right:calc(var(--sw) + 14px);width:16px;z-index:45;cursor:col-resize;touch-action:none}
 .sph::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:2px;border-radius:2px;background:rgba(143,176,255,.0);transition:background .2s}
 .sph::after{content:"";position:absolute;left:4px;top:50%;width:8px;height:44px;margin-top:-22px;border-radius:6px;background:rgba(143,176,255,.35);transition:background .2s,height .2s}
 .sph:hover::before,.sph.drag::before{background:rgba(143,176,255,.45)}.sph:hover::after,.sph.drag::after{background:#5B7BFF;height:60px;margin-top:-30px}
@@ -723,6 +723,7 @@ em.chgm{font-style:normal;font-size:12px;font-weight:800;color:#FFB45C;margin-le
 html.sdrag,html.sdrag *{cursor:col-resize!important;user-select:none!important}
 .dev-tab{--sw:calc(100vw - 32px)}
 .dev-tab.split{--sw:calc(100vw - 480px)}
+@media (min-width:1300px){.dev-tab.split{--sw:calc(50vw - 28px)}}
 .dev-tab:not(.split) .side{display:none!important}
 .dev-tab:not(.split) .sheet{left:16px!important;width:auto!important}
 
@@ -881,7 +882,7 @@ function svg(k){return '<svg viewBox="0 0 24 24">'+I[k]+'</svg>'}
 function geo(){
   const w=hub.clientWidth,h=hub.clientHeight;
   const DC=document.documentElement.classList,RMAX=DC.contains('dev-pc')?205:DC.contains('dev-tab')?190:150;const LBL=58,ADD=34,R=Math.min(RMAX,(w-130)/(2*Math.cos(Math.PI/6)));
-  const total=LBL+2*R+37+37+LBL+ADD,sc=Math.min(1,(h-8)/total,DC.contains('dev-tab')?w/(2*R+120):1);
+  const total=LBL+2*R+37+37+LBL+ADD,sc=Math.min(DC.contains('dev')?1.35:1,(h-8)/total,DC.contains('dev')?w/(2*R+120):1);
   inner.style.width=w+'px';inner.style.height=total+'px';
   const hubY=hub.getBoundingClientRect().top-ph.getBoundingClientRect().top,coreY=(LBL+37+R)*sc;
   const tb=document.querySelector('.ttl').getBoundingClientRect().bottom-ph.getBoundingClientRect().top+4;let ty=ph.clientHeight/2-hubY-coreY;ty=Math.max(tb-hubY,Math.min(ty,h-total*sc));
@@ -2234,9 +2235,9 @@ function FSN(){let ifr=true;try{ifr=window.self!==window.top}catch(x){}const m=d
  m.innerHTML=E?('<div><b>Full screen is not available here</b>'+(ifr?'This sample is open inside claude.ai, so full screen is blocked.<ol><li>Use “…” at the top right → hide the header for this session to get more space</li><li>On phones and tablets, use Share → Add to Home Screen to open it almost full screen (inside claude.ai it is saved as a claude.ai page)</li></ol>':'This browser does not support full screen.<ol><li>Use Share → Add to Home Screen to open it almost full screen</li></ol>')+'<button>Close</button></div>'):'<div><b>ここでは全画面にできません</b>'+(ifr?'この見本は claude.ai の中で開いているため、全画面の機能が止められています。<ol><li>右上の「…」→「このセッションではヘッダーを非表示」で、上の帯が消えて広く見られます</li><li>スマホ・タブレットは、ブラウザの共有から「ホーム画面に追加」して開くと、全画面に近い形で見られます（claude.ai の中では claude.ai のページとして登録されます）</li></ol>':'この端末のブラウザは全画面に対応していません。<ol><li>共有から「ホーム画面に追加」して開くと、全画面に近い形で見られます</li></ol>')+'<button>閉じる</button></div>';
  if(document.querySelector('.white'))m.classList.add('w');m.onclick=e=>{e.stopPropagation();if(e.target===m||e.target.tagName==='BUTTON')m.remove()};document.body.appendChild(m)}
 (function(){const h=document.getElementById('sph');if(!h)return;const R=document.documentElement;let on=false,raf=0;
- const clamp=x=>Math.max(440,Math.min(innerWidth-540,x));
+ const clamp=x=>Math.max(440,Math.min(innerWidth-(R.classList.contains('dev-tab')?440:540),x));
  const apply=x=>{R.style.setProperty('--sw',clamp(x)+'px');if(!raf)raf=requestAnimationFrame(()=>{raf=0;geo();place();if(typeof fitT==='function')fitT()})};
- h.addEventListener('pointerdown',e=>{if(!R.classList.contains('dev-pc'))return;on=true;h.setPointerCapture(e.pointerId);h.classList.add('drag');R.classList.add('sdrag');e.preventDefault()});
+ h.addEventListener('pointerdown',e=>{if(!R.classList.contains('split'))return;on=true;h.setPointerCapture(e.pointerId);h.classList.add('drag');R.classList.add('sdrag');e.preventDefault()});
  h.addEventListener('pointermove',e=>{if(on)apply(innerWidth-e.clientX-22)});
  const end=()=>{if(!on)return;on=false;h.classList.remove('drag');R.classList.remove('sdrag')};
  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
