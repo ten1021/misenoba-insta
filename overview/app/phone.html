@@ -39,7 +39,7 @@ body{background:#000}
 .node{position:absolute;transform:translate(-50%,-36px);display:flex;flex-direction:column;align-items:center;gap:6px;width:110px;text-align:center}
 .disc{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--disc);border:1.5px solid var(--discb);box-shadow:var(--discg)}
 .disc svg{width:30px;height:30px;stroke:var(--icon);stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round;position:static}
-.node b{font-size:16px;font-weight:900;line-height:1}
+.node b{font-size:18px;font-weight:900;line-height:1}@media (max-height:700px){.node b{font-size:16px}}html[lang=en] .node b{font-size:16px}
 .chip{font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--chipbg);color:var(--chipt);border:1px solid var(--chipb);white-space:nowrap}
 .node.up{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + 36px))}
 .node.warn .disc{border-color:var(--orgb);box-shadow:0 0 18px -4px var(--orgb)}
