@@ -75,7 +75,7 @@ body{background:#000}
 .node.off{opacity:.38;cursor:not-allowed}.core.off{opacity:.28;pointer-events:none}
 .node.off .disc,.core.off{box-shadow:none!important;animation:none}
 .core.off::before{animation:none}
-.core.ok{animation:corebr 3.2s ease-in-out infinite}
+.core.ok{box-shadow:0 0 28px rgba(76,125,255,.6)}
 @keyframes corebr{0%,100%{box-shadow:0 0 18px rgba(76,125,255,.45)}50%{box-shadow:0 0 40px rgba(76,125,255,.85),0 0 80px rgba(127,216,255,.25)}}
 .who{position:fixed;left:8px;top:6px;z-index:9;display:flex;gap:4px;background:rgba(0,0,0,.55);border-radius:999px;padding:3px}
 .who button{border:0;background:none;color:#fff;font:800 12px "Noto Sans JP",sans-serif;padding:5px 12px;border-radius:999px}
@@ -1768,7 +1768,7 @@ Object.assign(CUS,{
    ft:'<div class="go" data-x="fn" data-f="invLine">LINEで招待を送る</div>'}),
  roleSet:o=>({bd:'<div class="note">役わりごとに、できることを決めます。人には役わりを割り振るだけ。あとから1人ずつ追加・外すこともできます。料金は役わりで決まります（管理社員だけ月300円）。</div>'+seg(['経営者','管理社員','社員','スタッフ'],2,'roleTab')+ROLEBOX(1)+'<div class="note">打刻・シフトの希望・自分の記録・依頼・お知らせ・衛生の記録は、どの役わりも使えます。決めるのは経営者と管理社員です。「管理社員だけ」の項目は、社員・スタッフではオンにできません。</div>',ft:'<div class="go" data-x="fn" data-f="saveRole">保存する</div>'}),
  featSet:o=>({bd:'<div class="note">使う機能だけをオンにします。オフにした機能は機能の円に出ません。いつでも戻せます。</div>'+'<div class="box">'+[['売上表', '日報を撮って売上表', 1], ['経理', '伝票・支払い・月の損益・棚卸し', 1], ['シフト', '打刻・希望・給与', 1], ['財務', '資金繰り・損益分岐点・請求', 1], ['総務', '期限・書類・衛生・マニュアル', 1], ['AIの作戦', '月1回、根拠と金額つきの作戦', 1], ['赤字の早めの知らせ', 'このままだと赤字、を早めに知らせる', 1]].map(x=>'<div class="row" data-x="sw"><span>'+x[0]+(x[1]?'<small>'+x[1]+'</small>':'')+'</span><i class="tgl'+(x[2]?' on':'')+'"></i></div>').join('')+'</div>'+'<div class="note">変えられるのは経営者だけです。</div>',ft:'<div class="go" data-x="ok" data-m="✓ 保存しました">保存する</div>'}),
- aiNews:o=>({bd:card('お店からのお知らせ <em>総務・スタッフ連絡</em>','<div class="box">'+NEWS.slice(0,2).map(x=>'<div class="row"><span>'+x[0]+'<small>'+x[1]+'・'+x[2]+'</small></span><b class="sm"></b></div>').join('')+'</div>'+(ROLE==='s'?'':'<span class="pill" data-x="go" data-p="総務/お知らせ">お知らせを作る・見る ›</span>'))+
+ aiNews:o=>({bd:card('お店からのお知らせ <em>総務・スタッフ連絡</em>','<div class="box">'+NEWS.slice(0,2).map(x=>'<div class="row"><span>'+x[0]+'<small>'+x[1]+'・'+x[2]+'</small></span><b class="sm"></b></div>').join('')+'</div>'+(ROLE==='s'?'':'<span class="pill" data-x="go" data-p="総務/スタッフ連絡">お知らせを作る・見る ›</span>'))+
    card('AIより',kv([['明日の天気<small>仙台・気象庁の予報</small>','晴れ 12℃'],['12月24日（木）<small>クリスマスイブ</small>','予約が多め'],['12月25日<small>給料日</small>','お客さま増えやすい']])+'<div class="note">天気は気象庁の予報をそのまま出します（AIが予想するのではありません）。行事は祝日・連休・給料日と、お店が入れた地域の行事です。</div>'),ft:''}),
  aiGoal:o=>{const f=fcast(),g=gcalc(),M=v=>(v<0?'−':'')+(Math.abs(v)/10000).toFixed(1)+'万';return {bd:'<div class="hero"><div class="hv"><small>残りの日の1日の目安（目標まであと'+M(f.toGo)+' ÷ 残り'+f.n2+'営業日）</small><b>'+M(f.dayNeed)+'円</b><span class="sub">お客さま 約'+Math.round(f.dayNeed/avgSpend())+'人（今月の客単価 '+avgSpend().toLocaleString()+'円）</span></div></div>'+
    card('目標と見込み <em>'+TODAY+'日まで・'+f.n1+'営業日の実績から</em>',kv([['売上<small>目標 '+M(g.S)+'</small>','見込み '+M(f.S),f.S<g.S?'neg':''],['経費<small>目標 '+M(g.cost)+'</small>','見込み '+M(f.cost),f.cost>g.cost?'neg':''],['利益<small>目標 '+M(g.pro)+'</small>','見込み '+M(f.pro),f.pro<0?'neg':'pos']])+
@@ -3358,12 +3358,12 @@ addEventListener('resize',()=>{SPLITF();geo();place()});
   x.globalCompositeOperation=T.mode;
   const dim=document.getElementById('core').classList.contains('off')?.35:1;
   const k=T===WHITE?1.25:1;
-  for(const p of P){p.a+=p.s*(dim<1?.4:1);p.w+=p.ws;const rr=p.r*(1+.08*Math.sin(p.w))+6*Math.sin(t*.003+p.a*3);
+  for(const p of P){p.a+=p.s*(dim<1?.4:1);p.w+=p.ws;const rr=p.r;
    const px=R+Math.cos(p.a)*rr,py=R+Math.sin(p.a)*rr*.92,tw=.55+.45*Math.sin(p.w*1.7),col=T.cols[p.arm];
    x.beginPath();x.arc(px,py,p.z*(T===WHITE?1.1:1),0,7);x.fillStyle='rgba('+col+','+Math.min(1,p.o*tw*dim*k)+')';x.fill();
    if(p.z>1.6){x.beginPath();x.arc(px,py,p.z*3,0,7);x.fillStyle='rgba('+col+','+(.06*tw*dim)+')';x.fill();}}
   x.globalCompositeOperation='source-over';
-  const g=x.createRadialGradient(R,R,0,R,R,R*.5);g.addColorStop(0,'rgba('+T.glow+','+((T.ga+.05*Math.sin(t*.01))*dim)+')');g.addColorStop(1,'rgba('+T.glow+',0)');x.fillStyle=g;x.fillRect(0,0,S,S);
+  const g=x.createRadialGradient(R,R,0,R,R,R*.5);g.addColorStop(0,'rgba('+T.glow+','+(T.ga*dim)+')');g.addColorStop(1,'rgba('+T.glow+',0)');x.fillStyle=g;x.fillRect(0,0,S,S);
   t++;if(!red)requestAnimationFrame(f);
  }
  if(red){for(let i=0;i<40;i++)f()}else f();
