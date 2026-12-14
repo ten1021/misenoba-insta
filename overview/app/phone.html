@@ -1712,7 +1712,7 @@ Object.assign(CUS,{
    '<div class="box" id="flw">'+FLOW.map(x=>'<div class="row" data-s="'+(x[3]<0?2:1)+'"><span>'+x[1]+'<small>'+x[0]+'・'+x[2]+'から自動</small></span><b class="'+(x[3]<0?'neg':'pos')+'">'+(x[3]<0?'−':'＋')+'¥'+Math.abs(x[3]).toLocaleString()+'</b></div>').join('')+'</div>'+
    (()=>{const i=FLOW.filter(x=>x[3]>0).reduce((a,x)=>a+x[3],0),o=FLOW.filter(x=>x[3]<0).reduce((a,x)=>a+x[3],0);return kv([['入金の合計','＋'+Y(i),'pos'],['出金の合計',Y(o),'neg'],['差し引き<small>入金の合計 − 出金の合計</small>',(i+o<0?'':'＋')+Y(i+o),i+o<0?'neg':'pos']])})()+'<div class="note">自動で入らないもの（税金の納付・設備の買い物など）は「＋ 予定を追加」から入力します。</div>',
    ft:'<div class="go" data-x="fn" data-f="fiAdd">＋ 予定を追加</div>'}),
- fiBep:o=>({bd:'<div class="chips">'+['全店（本部）','見本店','駅前店'].map((x,i)=>'<span data-x="fn" data-f="chipx" class="'+(i===1?'on':'')+'">'+x+'</span>').join('')+'</div>'+(()=>{const g=gcalc(),m=g.S-g.bep;return '<div class="hero"><div class="hv"><small>12月の損益分岐点（予定）</small><b>'+Y(g.bep)+'</b><span class="sub">売上の目標 '+(g.S/1e4)+'万円 → 余裕 '+(m/1e4).toFixed(1)+'万円（安全余裕率 '+(m/g.S*100).toFixed(1)+'%）</span><span class="sub">1日あたり '+(g.bep/g.od/1e4).toFixed(1)+'万円・お客さま 約'+Math.round(g.bep/g.od/4800)+'人（営業'+g.od+'日・客単価4,800円）</span><span class="sub">分岐点 ＝ 固定費 '+(g.fixB/1e4)+'万（経理の固定費 '+(FX/1e4)+'万＋人件費の固定分 '+(g.lf/1e4)+'万）÷（1 − 変動費 '+(g.vr*100).toFixed(1)+'%）</span></div></div>'})()+
+ fiBep:o=>({bd:'<div class="chips">'+['全店（本部）','見本店','駅前店'].map((x,i)=>'<span data-x="fn" data-f="chipx" class="'+(i===1?'on':'')+'">'+x+'</span>').join('')+'</div>'+(()=>{const g=gcalc(),m=g.S-g.bep;return '<div class="hero"><div class="hv"><small>12月の損益分岐点（予定）</small><b>'+Y(g.bep)+'</b><span class="sub">売上の目標 '+(g.S/1e4)+'万円 → 余裕 '+(m/1e4).toFixed(1)+'万円（安全余裕率 '+(m/g.S*100).toFixed(1)+'%）</span><span class="sub">1日あたり '+(g.bep/g.od/1e4).toFixed(1)+'万円・お客さま 約'+Math.round(g.bep/g.od/avgSpend())+'人（営業'+g.od+'日・客単価'+avgSpend().toLocaleString()+'円）</span><span class="sub">分岐点 ＝ 固定費 '+(g.fixB/1e4)+'万（経理の固定費 '+(FX/1e4)+'万＋人件費の固定分 '+(g.lf/1e4)+'万）÷（1 − 変動費 '+(g.vr*100).toFixed(1)+'%）</span></div></div>'})()+
    card('月ごとの売上と損益分岐点 <em>万円</em>',bepChart()+'<div class="note">棒＝売上（11月までは実績、12月は目標）。線＝その月の損益分岐点。赤い棒は分岐点に届かなかった月です。</div>')+
    '<div class="box">'+BEP.map((x,i)=>{const d=x[1]-x[2];return '<div class="row"><span>'+(i+1)+'月<small>'+(i<11?'実績':'目標')+' '+x[1]+'万・分岐点 '+x[2]+'万</small></span><b class="'+(d<0?'neg':'pos')+'">'+(d<0?'−':'＋')+Math.abs(d)+'万</b></div>'}).join('')+'</div>'+
    card('計算のもと <em>11月の実績から</em>',kv([['変動費率<small>売上が増えると増える費用の割合</small>','40%'],['・食材・飲料の原価<small>経理の仕入れ − 棚卸しの在庫の増減</small>','33%'],['・消耗品<small>経理（仕入れ・消耗品）</small>','2%'],['・決済手数料<small>日報のカード・QR・その他 × 手数料率</small>','1%'],['・パート・アルバイトの変動分<small>勤務実績（打刻）から自動で分ける</small>','4%'],['固定費<small>売上が変わっても毎月かかる費用</small>','¥1,920,000'],['・社員の給料<small>スタッフの登録・月給</small>','¥600,000'],['・パート・アルバイトの固定分<small>勤務実績から自動で分ける</small>','¥100,000'],['・経理の固定費<small>家賃・リース・通信・保険など</small>','¥820,000'],['・経営者の給料<small>役員報酬</small>','¥400,000']])+
@@ -1763,10 +1763,10 @@ Object.assign(CUS,{
  featSet:o=>({bd:'<div class="note">使う機能だけをオンにします。オフにした機能は機能の円に出ません。いつでも戻せます。</div>'+'<div class="box">'+[['売上表', '日報を撮って売上表', 1], ['経理', '伝票・支払い・月の損益・棚卸し', 1], ['シフト', '打刻・希望・給与', 1], ['財務', '資金繰り・損益分岐点・請求', 1], ['総務', '期限・書類・衛生・マニュアル', 1], ['AIの作戦', '月1回、根拠と金額つきの作戦', 1], ['赤字の早めの知らせ', 'このままだと赤字、を早めに知らせる', 1]].map(x=>'<div class="row" data-x="sw"><span>'+x[0]+(x[1]?'<small>'+x[1]+'</small>':'')+'</span><i class="tgl'+(x[2]?' on':'')+'"></i></div>').join('')+'</div>'+'<div class="note">変えられるのは経営者だけです。</div>',ft:'<div class="go" data-x="ok" data-m="✓ 保存しました">保存する</div>'}),
  aiNews:o=>({bd:card('お店からのお知らせ <em>総務</em>','<div class="box">'+NEWS.slice(0,2).map(x=>'<div class="row"><span>'+x[0]+'<small>'+x[1]+'・'+x[2]+'</small></span><b class="sm"></b></div>').join('')+'</div>'+(ROLE==='s'?'':'<span class="pill" data-x="go" data-p="総務/お知らせ">お知らせを作る・見る ›</span>'))+
    card('AIより',kv([['明日の天気<small>仙台・気象庁の予報</small>','晴れ 12℃'],['12月24日（木）<small>クリスマスイブ</small>','予約が多め'],['12月25日<small>給料日</small>','お客さま増えやすい']])+'<div class="note">天気は気象庁の予報をそのまま出します（AIが予想するのではありません）。行事は祝日・連休・給料日と、お店が入れた地域の行事です。</div>'),ft:''}),
- aiGoal:o=>{const f=fcast(),g=gcalc(),M=v=>(v<0?'−':'')+(Math.abs(v)/10000).toFixed(1)+'万';return {bd:'<div class="hero"><div class="hv"><small>残りの日の1日の目安（目標まであと'+M(f.toGo)+' ÷ 残り'+f.n2+'営業日）</small><b>'+M(f.dayNeed)+'円</b><span class="sub">お客さま 約'+Math.round(f.dayNeed/4800)+'人（客単価 4,800円）</span></div></div>'+
+ aiGoal:o=>{const f=fcast(),g=gcalc(),M=v=>(v<0?'−':'')+(Math.abs(v)/10000).toFixed(1)+'万';return {bd:'<div class="hero"><div class="hv"><small>残りの日の1日の目安（目標まであと'+M(f.toGo)+' ÷ 残り'+f.n2+'営業日）</small><b>'+M(f.dayNeed)+'円</b><span class="sub">お客さま 約'+Math.round(f.dayNeed/avgSpend())+'人（今月の客単価 '+avgSpend().toLocaleString()+'円）</span></div></div>'+
    card('目標と見込み <em>'+TODAY+'日まで・'+f.n1+'営業日の実績から</em>',kv([['売上<small>目標 '+M(g.S)+'</small>','見込み '+M(f.S),f.S<g.S?'neg':''],['経費<small>目標 '+M(g.cost)+'</small>','見込み '+M(f.cost),f.cost>g.cost?'neg':''],['利益<small>目標 '+M(g.pro)+'</small>','見込み '+M(f.pro),f.pro<0?'neg':'pos']])+
    '<div class="note">見込みの出し方：売上 ＝ 今までの売上 '+M(f.t.sales)+' ＋ 1日の平均 '+M(f.avg)+' × 残り'+f.n2+'営業日。経費 ＝ 売上 × 今までの変動費の割合 '+(f.vr*100).toFixed(1)+'% ＋ 人件費 '+M(f.lab)+' ＋ 固定費 '+M(FX)+'。目標は 売上表 › 目標 で決めます。</div>')+
-   card('客数・客単価 <em>今月の平均とくらべる</em>',kv([['客数<small>昨日 28人</small>','平均 31人'],['客単価<small>昨日 4,620円</small>','平均 4,860円']]))+
+   card('客数・客単価 <em>今月の平均とくらべる</em>',(()=>{const D=MD.filter(o=>o.done&&!o.off),y=MD[TODAY-2].off?MD[TODAY-3]:MD[TODAY-2],yc=y.lc+y.dc;return kv([['客数<small>昨日 '+yc+'人</small>','1日平均 '+Math.round(D.reduce((a,o)=>a+o.lc+o.dc,0)/D.length)+'人'],['客単価<small>昨日 '+Math.round(y.sales/yc).toLocaleString()+'円</small>','平均 '+avgSpend().toLocaleString()+'円']])})())+
    '<div class="acts"><span class="pill" data-x="go" data-p="売上表/目標">目標を見る・修正 ›</span><span class="pill" data-x="go" data-p="AI/赤字の知らせ">赤字の知らせ ›</span></div>',ft:''}},
  aiSug:o=>({bd:'<div class="note">月に1回、AIがお店の数字から作戦を出します（12月1日に出した作戦）。AIは案を出すだけで、決めるのはお店です。押すと、その画面へ進みます。</div>'+
    SUGS.map(x=>card(x[0],'<div class="sgp"><p><small>根拠</small>'+x[1]+'</p><p><small>よくなる額</small><b>'+x[2]+'</b></p><p><small>気をつけること</small>'+x[3]+'</p></div><span class="pill" data-x="go" data-p="'+x[4]+'">'+x[5]+' ›</span>')).join('')+
@@ -2209,6 +2209,12 @@ const WDL={'日':'Sunday','月':'Monday','火':'Tuesday','水':'Wednesday','木'
 Object.assign(EN2,{"固定費の中身を見る（経理）›": "See fixed cost details (Accounting) ›", "経理の固定費から自動（14件）": "Auto from accounting fixed costs (14 items)"});
 Object.assign(EN2,{"店の分は本部の経費を除く": "Store figures exclude HQ costs"});
 const DYN=[
+ [/^1日あたり (.+)万円・お客さま 約(\d+)人（営業(\d+)日・客単価([\d,]+)円）$/,(m,a,b,c,d)=>'¥'+manEN(a)+' a day · about '+b+' guests ('+c+' open days · ¥'+d+' per guest)'],
+ [/^お客さま 約(\d+)人（今月の客単価 ([\d,]+)円）$/,(m,a,b)=>'About '+a+' guests (this month avg ¥'+b+')'],
+ [/^1日平均 (\d+)人$/,(m,a)=>a+' a day on average'],
+ [/^昨日 (\d+)人$/,(m,a)=>'Yesterday '+a],
+ [/^昨日 ([\d,]+)円$/,(m,a)=>'Yesterday ¥'+a],
+ [/^平均 ([\d,]+)円$/,(m,a)=>'Average ¥'+a],
  [/^(\d+)日（(.)） (.+)$/,(m,a,b,c)=>'Dec '+a+' ('+WD[b]+') '+(EN2[c]||c)],
  [/^下書き：変更 (\d+)件（まだ知らせていません）$/,(m,a)=>'Draft: '+a+' change(s) (not yet notified)'],
  [/^今：(.+)$/,(m,a)=>'Now: '+shEN(a)],
@@ -2734,7 +2740,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 function chatMsg(who,t,att){return '<div class="cm '+who+'">'+(att&&att.length?'<div class="cma">'+att.map(a=>a.u?'<img src="'+a.u+'" alt="">':'<span>'+esc(a.n)+'</span>').join('')+'</div>':'')+(t?'<div class="cmb">'+esc(t).replace(/\n/g,'<br>')+'</div>':'')+'</div>'}
 function openChat(){let c=document.getElementById('chat');if(!c){c=document.createElement('div');c.id='chat';ph.appendChild(c)}
  c.innerHTML='<div class="chw"><div class="chh"><span class="chb" data-c="close">‹ 戻る</span><b>AIに相談</b><small id="chn">今月あと '+AIN+' / 10回</small></div>'+
-  '<div class="chl" id="chl">'+CHATLOG.map(m=>chatMsg(m[0],m[1])).join('')+'<div class="chs">'+['来月の資金は足りる？','借入を早く返すべき？','損益分岐点を下げるには','この請求書は正しい？（写真を添える）'].map(x=>'<span data-c="sug">'+x+'</span>').join('')+'</div></div>'+
+  '<div class="chl" id="chl">'+CHATLOG.map(m=>chatMsg(m[0],m[1])).join('')+'<div class="chs">'+['今月の人件費は？','12月6日の売上は？','今月の利益の見込みは？','お金は足りる？','損益分岐点を下げるには？'].map(x=>'<span data-c="sug">'+x+'</span>').join('')+'</div></div>'+
   '<div class="chi"><div class="cht" id="cht"></div><div class="chp" id="chp" hidden>'+[['cam','カメラで撮る'],['img','写真・動画を選ぶ'],['file','ファイル（PDFなど）'],['num','お店の数字を添える']].map(x=>'<span data-c="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>'+
   '<div class="chr"><span class="chplus" data-c="plus">＋</span><textarea id="chx" rows="1" placeholder="AIに相談する"></textarea><span class="chmic" data-c="mic" title="声で入れる"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="chsend" data-c="send">↑</span></div><div class="chnote">AIの答えは目安です。決めるのはお店です。</div></div></div>';
  c.classList.add('on');CATT=[];const L=c.querySelector('#chl');L.scrollTop=L.scrollHeight;
@@ -2754,10 +2760,45 @@ let CREC=null;
 function chatMic(t){const x=document.getElementById('chx');if(t.classList.contains('rec')){t.classList.remove('rec');x.placeholder='AIに相談する';if(CREC){try{CREC.stop()}catch(_){}CREC=null}else{x.value=(x.value?x.value+' ':'')+'来月の仕入れを減らすには？';x.dispatchEvent(new Event('input'))}return}
  t.classList.add('rec');x.placeholder='聞いています…（もう一度押すと止まります）';const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(SR){try{CREC=new SR();CREC.lang=document.documentElement.lang==='en'?'en-US':'ja-JP';CREC.interimResults=false;CREC.onresult=e=>{x.value=(x.value?x.value+' ':'')+e.results[0][0].transcript;x.dispatchEvent(new Event('input'))};CREC.onend=()=>{t.classList.remove('rec');x.placeholder='AIに相談する';CREC=null};CREC.start()}catch(_){CREC=null}}}
+/* ===== AIに相談：アプリに入っている数字から答える（見本では、聞かれたことに合う数字をアプリの中から探して答える） ===== */
+function avgSpend(){const D=MD.filter(o=>o.done&&!o.off);return Math.round(D.reduce((a,o)=>a+o.sales,0)/D.reduce((a,o)=>a+o.lc+o.dc,0))}
+function aiAnswer(q,att){const t=q.replace(/\s/g,''),yen=v=>Y(Math.round(v)),man=v=>(v<0?'−':'')+(Math.abs(v)/10000).toFixed(1)+'万円',pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
+ const MS=mSum(),f=fcast(),g=gcalc(),S=MS.sales;
+ const dm=t.match(/(?:12月)?(\d{1,2})日/),d=dm?+dm[1]:null,day=d&&d>=1&&d<=31?MD[d-1]:null;
+ const who=STAFF.find(p=>t.includes(p.n.replace('見本 ',''))||t.includes(p.n.replace(/\s/g,'')));
+ const has=re=>re.test(t);
+ if(att&&att.length&&!t)return '添えてもらったものを受け取りました。何を確かめたいか書いてください（例：この請求書の金額と期限は合っている？）。';
+ // 日にちの話
+ if(day){if(d>TODAY&&has(/売上|客/))return '12月'+d+'日はまだ来ていない日です。売上の目標は '+yen(gDay(d))+' です（売上表 › 目標）。';
+  if(has(/シフト|出勤|だれ|誰|人|入る/)&&!has(/人件費|売上/)){const L=roster(2026,12,d);return L.length?'12月'+d+'日（'+WDJ[wdOf(2026,12,d)]+'）のシフトは'+L.length+'人です。\n'+L.map(p=>'・'+p.n+' '+p.a+'〜'+p.b).join('\n')+'\n（シフト › 月のシフト表）':'12月'+d+'日は定休日です。'}
+  if(has(/人件費/)){if(day.off)return '12月'+d+'日は定休日です。社員の給料の日割り '+yen(day.emp)+' だけが入っています。';return '12月'+d+'日の人件費は '+yen(day.lab)+' です（売上 '+yen(day.sales)+' の '+pc(day.lab,day.sales)+'）。\n・社員（月給の日割り） '+yen(day.emp)+'\n・パート・アルバイトの給料 '+yen(day.part)+'\n・交通費 '+yen(day.tr)+'\n・手当（日割り） '+yen(day.al)+'\n（勤務実績の打刻から）'}
+  if(day.off)return '12月'+d+'日（'+day.w+'）は定休日なので、売上はありません。';
+  const c=day.lc+day.dc;return '12月'+d+'日（'+day.w+'）の売上表です。\n・売上（税込） '+yen(day.sales)+'（目標 '+yen(gDay(d))+'・'+(day.sales>=gDay(d)?'+':'−')+yen(Math.abs(day.sales-gDay(d)))+'）\n・ランチ '+yen(day.lunch)+'（'+day.lc+'人）\n・ディナー '+yen(day.din)+'（'+day.dc+'人）\n・その他 '+yen(day.oth)+'\n・客数 '+c+'人・客単価 '+yen(day.sales/c)+'\n・この日の利益 '+yen(day.pro)+'\n（売上表 › 売上を見る）'}
+ // 人の話
+ if(who&&!has(/明細|手取り|給与/)){const r=recOf(who,TODAY-1);return who.n+'さんの12月（'+(TODAY-1)+'日まで）です。\n・出勤 '+r.n+'日・働いた時間 '+hmJ(r.min)+'\n'+(who.emp?'・社員（月給）：毎月の固定分 '+yen(EMPS[who.n].fix):'・給料の目安 '+yen(r.pay)+'（時給 '+who.rate.toLocaleString()+'円・深夜の割増を含む）\n・交通費 '+yen(r.tr))+'\n・いつものシフト：'+who.w.map(w=>WDJ[w]).join('・')+'曜 '+who.a+'〜'+who.b+'\n（シフト › 勤務実績）'}
+ if(has(/人件費|人件/)){return '12月の人件費（'+TODAY+'日まで）は '+yen(MS.lab)+' です。売上 '+yen(S)+' の '+pc(MS.lab,S)+'（目標 '+GOAL.L+'%）。\n・社員の給料（日割り） '+yen(MD.filter(o=>o.done).reduce((a,o)=>a+o.emp,0))+'\n・パート・アルバイトの給料 '+yen(MD.filter(o=>o.done).reduce((a,o)=>a+o.part,0))+'\n・交通費 '+yen(MD.filter(o=>o.done).reduce((a,o)=>a+o.tr,0))+'\n・手当（日割り） '+yen(MD.filter(o=>o.done).reduce((a,o)=>a+o.al,0))+'\n月末までの見込みは '+man(f.lab)+'（売上の見込みの '+f.Lp.toFixed(1)+'%）です。\n（経理 › 月の損益・シフト › 勤務実績）'}
+ if(has(/明細|手取り|給与|給料/)){const L=SLN.map(n=>[n,slipCalc(n)]);const one=who?L.filter(x=>x[0]===who.n):L;return '11月分の給与明細（12月25日払い）です。\n'+one.map(x=>'・'+x[0]+'：支給 '+yen(x[1].pay)+' − 引く額 '+yen(x[1].ded)+' ＝ 手取り '+yen(x[1].net)).join('\n')+(who?'':'\n合計の手取り '+yen(slipTot().net))+'\n（経理 › 支払い › 給与明細）'}
+ if(has(/客単価|客数|お客/))return '12月（'+TODAY+'日まで）のお客さまは '+MD.filter(o=>o.done).reduce((a,o)=>a+o.lc+o.dc,0)+'人、客単価は '+yen(S/MD.filter(o=>o.done).reduce((a,o)=>a+o.lc+o.dc,0))+' です。\n・ランチ '+MD.filter(o=>o.done).reduce((a,o)=>a+o.lc,0)+'人・ディナー '+MD.filter(o=>o.done).reduce((a,o)=>a+o.dc,0)+'人\n（売上表 › 売上を見る）';
+ if(has(/メニュー|一番|人気|売れ/))return '12月のメニュー別（売上の多い順）です。\n'+MENU.slice().sort((a,b)=>b[1]-a[1]).map((m,i)=>(i+1)+'. '+m[0]+' '+m[1]+'万円（'+m[2]+'皿）').join('\n')+'\n（売上表 › メニュー別）';
+ if(has(/分岐/))return '12月の損益分岐点は '+yen(g.bep)+' です。売上の目標 '+man(g.S)+' との差は '+man(g.S-g.bep)+'（安全余裕率 '+((g.S-g.bep)/g.S*100).toFixed(1)+'%）。\n分岐点 ＝ 固定費 '+man(g.fixB)+' ÷（1 − 変動費 '+(g.vr*100).toFixed(1)+'%）'+(has(/下げ|減ら/)?'\n下げるには：今の食材費（'+(MS.f/S*100).toFixed(1)+'%）のままだと、分岐点は '+man(g.fixB/(1-(g.vr+Math.max(0,MS.f/S*100-GOAL.F)/100)))+' まで上がります。食材費を目標の'+GOAL.F+'%に戻すと '+man(g.bep)+' です。上タン塩の値段の見直しや、広告・販促（月12万円）など固定費の見直しが効きます。':'')+'\n（財務 › 損益分岐点）';
+ if(has(/固定費|家賃/))return '毎月の固定費は '+FIXL.filter(x=>RK==='o'||x[3]!=='o').length+'件・合計 '+yen(FIXL.filter(x=>RK==='o'||x[3]!=='o').reduce((a,x)=>a+x[2],0))+' です。大きいもの：\n'+FIXL.filter(x=>RK==='o'||x[3]!=='o').slice().sort((a,b)=>b[2]-a[2]).slice(0,4).map(x=>'・'+x[0]+' '+yen(x[2])).join('\n')+'\n（経理 › 固定費）';
+ if(has(/食材|原価|仕入/))return '12月の食材の仕入れは '+yen(MS.f)+'（売上の '+pc(MS.f,S)+'・目標 '+GOAL.F+'%）、飲料は '+yen(MS.d)+'（'+pc(MS.d,S)+'・目標 '+GOAL.D+'%）です。'+(MS.f/S*100>GOAL.F?'\n食材費が目標より '+(MS.f/S*100-GOAL.F).toFixed(1)+'% 高いです。牛タンの仕入れ値が3か月で18%上がっています。':'')+'\n（経理 › 月の損益）';
+ if(has(/目標/))return '12月の目標です。\n・売上 '+yen(g.S)+'（1日平均 '+yen(g.day)+'・営業'+g.od+'日）\n・F '+GOAL.F+'%・D '+GOAL.D+'%・L '+GOAL.L+'%・その他 '+GOAL.O+'%\n・固定費 '+yen(FX)+'\n・利益の目標 '+yen(g.pro)+'\n今の売上は目標の '+pc(S,g.S)+'（'+TODAY+'日まで）です。\n（売上表 › 目標）';
+ if(has(/利益|損益|赤字|黒字|儲/))return '12月の利益は、'+TODAY+'日までで '+yen(MS.pro)+' です。\nこのままだと月末は '+man(f.pro)+' の見込み（目標 '+man(g.pro)+'）です。\n・売上の見込み '+man(f.S)+'\n・経費の見込み '+man(f.cost)+'\n（経理 › 月の損益・AI › 赤字の知らせ）';
+ if(has(/資金|お金|足り|残高/))return '今の残高は182万円です。12月29日に61万円まで下がる見込みで、目安の100万円を下回ります。\n・25日 給料 '+man(slipTot().net)+'・家賃 18万円\n・31日 社会保険料 '+man(slipTot().soc*2)+'\n手元に置きたいお金の目安は約'+Math.round((CF.r[8][1][1]+Math.abs(CF.r[16][1][1]))*3)+'万円です。\n（財務 › 資金繰り）';
+ if(has(/借入|返済|借金|ローン/))return '借入の残りは合計 460万円、毎月の返済は 13.5万円です。\n・見本銀行（開業資金） 340万円・毎月27日 8.5万円・2030年3月まで\n・見本信金（内装） 120万円・毎月10日 5万円・2028年2月まで\n早く返すかどうかは、銀行か税理士さんに確かめてください。\n（財務 › 借入）';
+ if(has(/支払|期限|業者|掛け/))return '業者への支払い（掛け）は3件です。\n・見本青果 ¥12,300（12月3日・期限を過ぎています）\n・見本精肉 ¥84,000（12月15日・あと'+dLeft(2026,12,15)+'日）\n・見本酒店 ¥46,500（12月25日・あと'+dLeft(2026,12,25)+'日）\n（経理 › 支払い › 業者支払い）';
+ if(has(/有給/))return '有給休暇：年5日に届いていない人が1人います（見本 太郎：あと4日）。\n・花子 残り7日・誠 残り5日・三郎 残り2日\n（シフト › 有給休暇）';
+ if(has(/売上/))return '12月の売上は、'+TODAY+'日までで '+yen(S)+' です（目標 '+yen(g.S)+' の '+pc(S,g.S)+'）。\n・1日の平均 '+yen(f.avg)+'（'+f.n1+'営業日）\n・月末の見込み '+man(f.S)+'\n・目標まであと '+man(f.toGo)+'（残り'+f.n2+'営業日で1日 '+yen(f.dayNeed)+'）\n（売上表 › 売上を見る）';
+ if(has(/シフト|出勤/)){const L=roster(2026,12,TODAY);return '今日（12月'+TODAY+'日）のシフトは'+L.length+'人、いま出勤中は'+inNow()+'人です。\n'+L.map(p=>'・'+p.n+' '+p.a+'〜'+p.b+'（'+todayState(p)+'）').join('\n')+'\n（シフト › 勤務実績）'}
+ if(has(/請求書|領収書|レシート/)&&!(att&&att.length))return '請求書を確かめるときは、＋から写真やPDFを添えてください。見本では添えたものの中身は読みません（本物のアプリでは、金額・日付・登録番号を読んで、経理に入っている数字とくらべます）。';
+ if(att&&att.length)return '添えてもらったもの（'+att.length+'件）を見ました。見本では中身を読む代わりに、受け取ったことだけを出します。本物のアプリでは、写真や書類の中の金額・日付・相手を読んで、アプリの数字とくらべて答えます。';
+ return 'ごめんなさい、その聞き方ではアプリの数字が見つかりませんでした。たとえば次のように聞いてください。\n・今月の人件費は？\n・12月6日の売上は？\n・今月の利益の見込みは？\n・花子さんの今月の時間は？\n・損益分岐点は？　・固定費は？　・給料の手取りは？\n（見本は、売上表・経理・シフト・財務の数字から答えます）'}
+
 function chatSend(){const x=document.getElementById('chx'),q=x.value.trim();if(!q&&!CATT.length)return;if(AIN<=0){toast('今月の相談はあと0回です（来月1日に戻ります）',2600);return}
  const L=document.getElementById('chl');const sg=L.querySelector('.chs');if(sg)sg.remove();L.insertAdjacentHTML('beforeend',chatMsg('me',q,CATT));CHATLOG.push(['me',q]);x.value='';x.style.height='auto';const att=CATT.slice();CATT=[];chatAtt();
  AIN--;document.getElementById('chn').textContent='今月あと '+AIN+' / 10回';L.insertAdjacentHTML('beforeend','<div class="cm ai typing"><div class="cmb"><i></i><i></i><i></i></div></div>');L.scrollTop=L.scrollHeight;
- setTimeout(()=>{const tp=L.querySelector('.typing');if(tp)tp.remove();const a=/資金|お金|足り/.test(q)?'今の予定のままだと、来月20日ごろに残高が目安の100万円を下回りそうです（見本の答え）。仕入れの支払いを期限に合わせると、約30万円の余裕ができます。':/借入|返す/.test(q)?'早く返すと利息は減りますが、手元のお金が減ります（見本の答え）。今の残高だと、早く返すのは3月の売上を見てからが安全です。':/分岐|下げ/.test(q)?'損益分岐点を下げるには、固定費を減らすか、原価の割合を下げます（見本の答え）。上タンの仕入れ値が上がっているので、値段の見直しが効きます。':att.length?'添えてもらった内容を読みました（見本の答え）。金額と日付は合っています。登録番号も入っています。':'お店の数字をもとに考えました（見本の答え）。くわしく知りたいことがあれば、続けて聞いてください。';
+ setTimeout(()=>{const tp=L.querySelector('.typing');if(tp)tp.remove();const a=aiAnswer(q,att);
   L.insertAdjacentHTML('beforeend',chatMsg('ai',a));CHATLOG.push(['ai',a]);L.scrollTop=L.scrollHeight},1300)}
 
 /* 人ごとの役わり・この人だけの追加と外す（経営者と管理社員が 設定 › スタッフ で決める） */
