@@ -1691,7 +1691,7 @@ function mkBody(){const P=periods()[MKI],T=mkTotal(P),dl=pDead(P);let days='';fo
 
 Object.assign(CUS,{
  shMonth:o=>({bd:dnav('2026年12月')+calMonth(ROLE==='s'?myDays():null)+'<div class="note">数字＝その日に入る人数。'+(ROLE==='s'?'色の付いた日＝自分が入る日。':'')+'日を押すと、その日の人が出ます。</div><div id="shd"></div>'+
-   (ROLE==='s'?'':(sedList().length?'<div class="warnb or" style="margin-top:10px"><b>下書き：変更 '+sedList().length+'件（まだ知らせていません）</b>「シフトを編集（下書き）」から通知します。</div>':'')+'<div class="acts"><span class="pill" data-x="fn" data-f="shEdit">シフトを編集（下書き）›</span><span class="pill" data-x="fn" data-f="xShift">給与の表を出す（Excel）</span></div>'),ft:''}),
+   (ROLE==='s'?'':(sedList().length?'<div class="warnb or" style="margin-top:10px"><b>下書き：変更 '+sedList().length+'件（まだ知らせていません）</b>「シフトを編集（下書き）」から通知します。</div>':'')+'<div class="acts"><span class="pill" data-x="fn" data-f="shEdit">シフトを編集（下書き）›</span></div>'),ft:''}),
  shMake:o=>{MKI=0;return {bd:'<div id="mkb">'+mkBody()+'</div>',ft:'<div class="go" data-x="fn" data-f="mkSend">確定して全員に通知</div>'}},
  shWish:o=>{const P=wishP(),dl=pDead(P);let rows='';for(let d=P.a;d<=P.b;d++){const lb=P.m+'/'+d+'（'+WDJ[wdOf(P.y,P.m,d)]+'）';if(offDay(P.y,P.m,d)){rows+='<div class="row stk"><span>'+lb+'</span><b class="sm">定休日</b></div>';continue}
    rows+='<div class="row stk"><span>'+lb+'</span><span class="chips sm1">'+['昼','夜','通し','休み','時刻'].map(c=>'<span data-x="fn" data-f="'+(c==='時刻'?'wishT':'wishC')+'">'+c+'</span>').join('')+'</span><div class="wt" hidden><select>'+tOpts('17:00')+'</select><b>〜</b><select>'+tOpts('23:00')+'</select></div></div>'}
