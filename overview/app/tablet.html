@@ -1160,7 +1160,7 @@ function ai(from){doneNode=null;openSheet(from||core,HD('chk','AI  /  SUGGEST','
  [['上タンを3kg発注','土曜の予約が多く、足りなくなりそうです。','✓ 発注しました'],['支払い3件を済みに','今日が支払日の物が3件あります。','✓ 支払い済みにしました'],['土曜に1人追加','予約が去年より2割多いです。','✓ 花子さんに声をかけました']]
  .map(x=>'<div class="sug st"><p><b>'+x[0]+'</b>'+x[1]+'</p><span class="y" data-x="sug" data-m="'+x[2]+'">やる</span></div>').join(''),'<div class="go sub2" data-x="close">閉じる</div>')}
 sh.addEventListener('click',e=>{const t=e.target.closest('[data-x],.kp [data-k]');if(!t)return;const x=t.dataset.x;
- if(t.classList.contains('dis')&&t.dataset.need){toast(t.dataset.need,2600);return}
+ if(t.classList.contains('dis')&&t.dataset.need){toast(t.dataset.need,2600);const pc=cnt.querySelector('.sh-bd [data-f="pvChk"]');if(pc&&!/済み/.test(t.textContent)){pc.scrollIntoView({behavior:'smooth',block:'center'});pc.animate([{background:'rgba(255,200,80,.35)'},{background:'transparent'}],{duration:1400})}return}
  if(t.dataset.k!==undefined&&t.closest('#ckp')){const k=t.dataset.k;KV=KV+(k==='＋'?'+':k);document.getElementById('dp').innerHTML=KV+'<small>'+STK[SC].u+'</small>';return}
  if(t.dataset.k!==undefined&&t.closest('.kp')){const k=t.dataset.k;KV=k==='←'?KV.slice(0,-1):(KV+k).replace(/^0+/,'').slice(0,8);document.getElementById('dp').innerHTML=(KV?(+KV).toLocaleString():'0')+'<small>円</small>';return}
  if(x==='home'){goHome();return}
@@ -1890,9 +1890,9 @@ Object.assign(CUS,{
    ft:'<div class="go" data-x="fn" data-f="xGo" data-k="wage" data-t="xlsx" data-n="振込の表_11月分" data-ti="振込の表（11月分・12月25日払い）">振込の表（Excel）</div>'}),
  exSlip:o=>({bd:dnav('11月分・12月25日払い')+
    card('発行のしかた',seg(['自動で発行','手動で発行'],1,'slipMode')+'<div id="slm">'+SLM[1]+'</div>')+
-   card('スタッフごとの明細 <em>'+SLN.length+'人</em>','<div class="box">'+SLN.map(n=>[n,EMPS[n]?'月給'+(slipCalc(n).exH>0?'・要確認':''):'時給',Y(slipCalc(n).net)]).map(x=>'<div class="row go1" data-x="fn" data-f="slip" data-n="'+x[0]+'"><span>'+x[0]+'<small>'+x[1]+'・まだ送っていない</small></span><b>'+x[2]+' ›</b></div>').join('')+'</div><div class="note">金額は振り込む額（手取り）。押すと中身を確かめて直せます。</div>')+
+   card('スタッフごとの明細 <em>'+SLN.length+'人</em>','<div class="box">'+SLN.map(n=>[n,EMPS[n]?'月給'+(slipCalc(n).exH>0?'・要確認':''):'時給',Y(slipCalc(n).net)]).map(x=>'<div class="row go1" data-x="fn" data-f="slip" data-n="'+x[0]+'"><span>'+x[0]+'<small>'+x[1]+'・'+slipSt(x[0])[0]+'</small></span><b>'+x[2]+' ›</b></div>').join('')+'</div><div class="note">金額は振り込む額（手取り）。一人ずつ開いて直して送ることも、下のボタンでまとめて送ることもできます。</div>')+
    '<span class="pill" data-x="fn" data-f="tplGo" data-k="ga" data-n="給与明細">明細の書式を変える（総務のひな形を作る）›</span>',
-   ft:'<div class="go" data-x="fn" data-f="slipAll">全員分を確かめて送る</div>'}),
+   ft:slipTodo().length?'<div class="go" data-x="fn" data-f="slipAll">まだ送っていない人をまとめて送る（'+slipTodo().length+'人）</div>':'<div class="go dis">全員に送りました</div>'}),
  gaSlipFmt:o=>({bd:card('明細に載せるもの','<div class="box">'+[['会社名・店名',1],['働いた時間・出勤した日',1],['支給の内訳',1],['引く額の内訳',1],['有給休暇<small>取った日・残り・期限</small>',1],['ひとこと<small>全員に同じ文</small>',0]].map(x=>'<div class="row" data-x="sw"><span>'+x[0]+'</span><i class="tgl'+(x[1]?' on':'')+'"></i></div>').join('')+'</div>')+
    '<label class="fld"><small>明細に出す会社名</small><input value="株式会社 見本"></label>'+
    card('出し方','<div class="chips"><span class="on" data-x="fn" data-f="chip">アプリ</span><span data-x="fn" data-f="chip">PDF</span><span data-x="fn" data-f="chip">アプリとPDF</span></div><div class="note">発行は 経理 › 支払い › 給与明細 で行います。ここは見た目と載せるものだけ決めます。</div>'),
@@ -2518,6 +2518,9 @@ DYN.unshift(
  [/^休憩は (\d+)分で計算します。.*$/,(m,a)=>'Breaks are counted as '+a+' min. Who fixed the clock-in and when is recorded.'],
  [/^(\d+)月(\d+)日の打刻$/,(m,a,b)=>'Clock-in on '+MO[a-1]+' '+b]);
 
+Object.assign(EN2,{'まだ送っていない':'Not sent yet','直した・訂正版はまだ送っていない':'Fixed · correction not sent yet','全員に送りました':'Sent to everyone','直すときは、一人ずつ開いて「訂正版を作る」を押します。':'To fix one, open it and tap "Make a corrected payslip".','送った人は、ここからは送りません。直すときは一人ずつ開いて「訂正版を作る」を押します。':'People already sent to are not sent again from here. To fix one, open it and tap "Make a corrected payslip".','選んだ人の名前・時間・支給・引く額・振り込む額':'Name, hours, earnings, deductions and take-home of the selected people','送る人を選ぶ':'Choose who to send to','外した人は送りません':'People turned off are not sent','送る明細':'Payslips to send','もう送った人':'Already sent','送った明細':'Sent payslips','送る人を選んでください':'Choose who to send to','金額は振り込む額（手取り）。一人ずつ開いて直して送ることも、下のボタンでまとめて送ることもできます。':'Amounts are take-home pay. You can open each one to fix and send it, or send them together with the button below.'});
+DYN.unshift([/^送った（(\d+)月(\d+)日(・訂正版)?）$/,(m,a,b,c)=>'Sent ('+MO[a-1]+' '+b+(c?' · corrected':'')+')'],[/^まだ送っていない人をまとめて送る（(\d+)人）$/,(m,a)=>'Send all unsent ('+a+')'],[/^選んだ(\d+)人に確定して送る$/,(m,a)=>'Confirm and send to '+a+' selected'],[/^(月給|時給)(・要確認)?・(.+)$/,(m,a,b,c)=>{const r=(a==='月給'?'Monthly':'Hourly')+(b?' · check':'')+' · '+(trEN(c));return JPR.test(r)?null:r}],[/^(社員|スタッフ)・(.+)$/,(m,a,c)=>{const r=(a==='社員'?'Employee':'Staff')+' · '+trEN(c);return JPR.test(r)?null:r}],[/^✓ (\d+)人に確定して送りました(（うち訂正版 (\d+)人）)?。給与明細の保管に入れました$/,(m,a,x,f)=>'✓ Confirmed and sent to '+a+(f?' ('+f+' corrected)':'')+'. Stored in Payslip storage']);
+DYN.unshift([/^(\d+)人・(\d+)月分$/,(m,a,b)=>a+' people · '+MO[b-1]]);
 function trEN(k){let v=EN2[k];if(v!==undefined)return v;let md=k.match(/^いまのひとこと\s+·\s+(\d+)\/(\d+)$/);if(md)return 'Now · '+md[1]+'/'+md[2];let mm=k.match(/^今月 ?(\d+)件$/);if(mm)return mm[1]+' this month';v=EN2['✓ '+k];if(v!==undefined)return v.replace(/^✓ /,'');
  let m=k.match(/^✓ (.+)にしました$/);if(m){const y=EN2[m[1]]||m[1];if(!JPR.test(y))return '✓ Set to: '+y}
  for(const d of DYN){const r=k.match(d[0]);if(r){const v=d[1](...r);if(v!=null)return v}}
@@ -2983,9 +2986,13 @@ const DOCBODY={'雇用契約書':'株式会社 見本フーズ（以下「会社
 
 /* 給与明細：画面の中身から書面を作り、いちばん上に出す */
 const SLIPOK={};
-function slipPv(n){const go=()=>{const B=cnt.querySelector('.sh-bd');if(!B||B.querySelector('.pvw'))return;const h=B.querySelector('.card h4');if(!h||h.textContent.indexOf(n)!==0)return;const d=slipGrab(n);B.insertAdjacentHTML('afterbegin',slipCard(d,'slip_'+n));if(ROLE==='s'){const r=B.querySelector('[data-f="pvChk"]');if(r)r.remove()}};[0,80,300,700].forEach(t=>setTimeout(go,t))}
-FN.slipSend=t=>{const n=t.dataset.n,re=!!SLIPOK[n];SLIPOK[n]=1;SLIPDIRTY[n]=0;SLIPCHG[n]=null;(SLIPHIST[n]=SLIPHIST[n]||[]).push({date:'12月14日',net:slipCalc(n).net,fix:re});slipKeep([n]);finish(re?'✓ '+n+'さんに訂正版の給与明細を送りました（'+SLIPHIST[n].length+'回目）。前の明細も給与明細の保管に残しています':'✓ '+n+'さんの給与明細を確定して送りました。給与明細の保管に入れました')};
-FN.slipAllSend=()=>{SLN.forEach(n=>{if(!SLIPOK[n]){SLIPOK[n]=1;(SLIPHIST[n]=SLIPHIST[n]||[]).push({date:'12月12日',net:slipCalc(n).net})}});slipKeep(SLN.slice());stayDone('✓ '+SLN.length+'人に確定して送りました。給与明細の保管に入れました','給与明細の保管')};
+function slipPv(n){const go=()=>{const B=cnt.querySelector('.sh-bd');if(!B||B.querySelector('.pvw'))return;const h=[...B.querySelectorAll('.card h4')].find(x=>x.textContent.indexOf(n)===0||(EN2[n]&&x.textContent.indexOf(EN2[n])===0));if(!h)return;const d=slipGrab(n);B.insertAdjacentHTML('afterbegin',slipCard(d,'slip_'+n));if(ROLE==='s'){const r=B.querySelector('[data-f="pvChk"]');if(r)r.remove()}};[0,80,300,700].forEach(t=>setTimeout(go,t))}
+function slipSendOne(n){const re=!!SLIPOK[n];SLIPOK[n]=1;SLIPDIRTY[n]=0;SLIPCHG[n]=null;(SLIPHIST[n]=SLIPHIST[n]||[]).push({date:'12月14日',net:slipCalc(n).net,fix:re});slipKeep([n]);return re}
+function slipSt(n){return SLIPOK[n]?(SLIPDIRTY[n]?['直した・訂正版はまだ送っていない','or']:['送った（'+SLIPHIST[n][SLIPHIST[n].length-1].date+(SLIPHIST[n].length>1?'・訂正版':'')+'）','pos']):['まだ送っていない','']}
+function slipTodo(){return SLN.filter(n=>!SLIPOK[n]||SLIPDIRTY[n])}
+FN.slipSend=t=>{const n=t.dataset.n,re=slipSendOne(n);finish(re?'✓ '+n+'さんに訂正版の給与明細を送りました（'+SLIPHIST[n].length+'回目）。前の明細も給与明細の保管に残しています':'✓ '+n+'さんの給与明細を確定して送りました。給与明細の保管に入れました')};
+FN.slipAllSend=()=>{const L=[...cnt.querySelectorAll('#sls .row')].filter(r=>r.querySelector('.tgl.on')).map(r=>r.dataset.n);if(!L.length){toast('送る人を選んでください',2200);return}let f=0;L.forEach(n=>{if(slipSendOne(n))f++});{const B=cnt.querySelector('.sh-bd');if(B)B.innerHTML=card('送った明細 <em>'+L.length+'人</em>',kv(L.map(n=>[n,slipSt(n)[0],'pos'])))}stayDone('✓ '+L.length+'人に確定して送りました'+(f?'（うち訂正版 '+f+'人）':'')+'。給与明細の保管に入れました','給与明細の保管')};
+FN.slipSel=t=>{t.querySelector('.tgl').classList.toggle('on');const N=cnt.querySelectorAll('#sls .tgl.on').length,b=cnt.querySelector('.sh-ft .go:not(.bk)');if(b)b.textContent='選んだ'+N+'人に確定して送る'};
 function slipKeep(L){let x=SLIPST.find(s=>s.m==='11月分');if(!x){x={m:'11月分',pay:'12月25日払い',n:0,sent:'12月12日',list:[]};SLIPST.push(x)}L.forEach(n=>{if(!x.list.includes(n))x.list.push(n)});x.n=x.list.length;docLabels()}
 let SHOTF=null;
 FN.shotKind=t=>{t.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===t))};
@@ -2996,8 +3003,13 @@ FN.slipPdf=t=>{const n=t.dataset.n;const d=slipGrab(n);const C=slipCanvas(d),b=p
 /* 全員分の給与明細：書面を種類ごとの一覧で出し、まとめて確かめて送る */
 const SLIPS=SLN.map(n=>[n,EMPS[n]?'月給':'時給']);
 function slipDoc(n){let cap=null;const o=step;step=(bd)=>{cap=bd};try{FN.slip({dataset:{n}})}finally{step=o}const w=document.createElement('div');w.innerHTML=cap||'';return slipGrab(n,w)}
-FN.slipAll=()=>{const rows=SLIPS.map(([n,k])=>{const d=slipDoc(n),key='slip_'+n,u=slipCanvas(d).toDataURL('image/jpeg',.85);PVS[key]=u;return '<div class="dl" data-x="fn" data-f="pvOpen" data-k="'+key+'"><img src="'+u+'" alt=""><div><b>'+n+'</b><small>'+k+'・11月分・12月25日払い</small><em>'+d.net+'</em></div><span>開く ›</span></div>'}).join('');
- const N=SLIPS.length;step(card('給与明細 <em>'+N+'人・11月分</em>','<div class="dls">'+rows+'</div>')+'<div class="box"><div class="row" data-x="fn" data-f="pvChk"><span>書面を確かめました<small>'+N+'人分の名前・時間・支給・引く額・振り込む額</small></span><i class="tgl"></i></div></div>',needGo(N+'人に確定して送る','data-x="fn" data-f="slipAllSend"'),'全員分の給与明細')};
+FN.slipAll=()=>{const T=slipTodo(),D=SLN.filter(n=>!T.includes(n));
+ if(!T.length){step('<div class="okb"><i>✓</i><div><b>全員に送りました</b><small>直すときは、一人ずつ開いて「訂正版を作る」を押します。</small></div></div>','','全員分の給与明細');return}
+ const rows=T.map(n=>{const d=slipDoc(n),key='slip_'+n,u=slipCanvas(d).toDataURL('image/jpeg',.85),st=slipSt(n);PVS[key]=u;return '<div class="dl" data-x="fn" data-f="pvOpen" data-k="'+key+'"><img src="'+u+'" alt=""><div><b>'+n+'</b><small>'+(EMPS[n]?'社員':'スタッフ')+'・'+st[0]+'</small><em>'+d.net+'</em></div><span>開く ›</span></div>'}).join('');
+ step(card('送る明細 <em>'+T.length+'人・11月分</em>','<div class="dls">'+rows+'</div>')+card('送る人を選ぶ <em>外した人は送りません</em>','<div class="box" id="sls">'+T.map(n=>'<div class="row" data-x="fn" data-f="slipSel" data-n="'+n+'"><span>'+n+'<small>'+slipSt(n)[0]+'</small></span><i class="tgl on"></i></div>').join('')+'</div>')+
+  (D.length?card('もう送った人 <em>'+D.length+'人</em>',kv(D.map(n=>[n,slipSt(n)[0],'pos']))+'<div class="note">送った人は、ここからは送りません。直すときは一人ずつ開いて「訂正版を作る」を押します。</div>'):'')+
+  '<div class="box"><div class="row" data-x="fn" data-f="pvChk"><span>書面を確かめました<small>選んだ人の名前・時間・支給・引く額・振り込む額</small></span><i class="tgl"></i></div></div>',
+  needGo('選んだ'+T.length+'人に確定して送る','data-x="fn" data-f="slipAllSend"'),'全員分の給与明細')};
 /* 発行した書類：種類ごとに一覧 */
 function byType(list,typeOf,row){const G={};list.forEach(x=>{const k=typeOf(x);(G[k]=G[k]||[]).push(x)});return Object.keys(G).map(k=>card(k+' <em>'+G[k].length+'件</em>','<div class="box">'+G[k].map(row).join('')+'</div>')).join('')}
 
