@@ -790,6 +790,13 @@ html.sdrag,html.sdrag *{cursor:col-resize!important;user-select:none!important}
 .only{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-style:normal;font-weight:800;background:rgba(255,170,60,.18);color:var(--org)}
 .row.dis1{opacity:.45}.row.sel1{cursor:pointer}.cal span.td{box-shadow:inset 0 0 0 2px #4C8DFF}.rsn .chips{margin-bottom:6px}
 .chips.sedd{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chips.sedd span{flex:none}
+#pvx{z-index:120}
+.chl>*{flex-shrink:0}.cm.ai:has(.dcard){max-width:100%}.chl{min-height:0}
+.dwarn.soft{color:#FFB547}
+.dcard{max-width:100%!important;width:100%}.dcard>b{display:block;margin-bottom:8px}.dcard .pvw{position:relative;border-radius:10px;overflow:hidden;background:#fff;cursor:pointer;max-height:240px}.dcard .pvw img{display:block;width:100%}.dcard .pvw span{position:absolute;left:0;right:0;bottom:0;padding:6px;text-align:center;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.dchg,.dsrc,.dwarn,.dokk,.dhint{margin-top:10px;font-size:14px;line-height:1.6}.dchg small,.dsrc small{display:block;font-size:12px;opacity:.7;font-weight:800}.dchg b{color:#FFB547}.dwarn{color:#FF7A8A;font-weight:800}.dokk{color:#2ECC8F;font-weight:800}.dhint{opacity:.75;font-size:13px}
+.dact{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.dact span{padding:10px 14px;border-radius:999px;font-weight:800;font-size:14px;cursor:pointer;border:1px solid rgba(143,176,255,.35)}.dact .dchk.on{background:#2ECC8F;color:#062;border-color:#2ECC8F}.dact .dbtn{background:linear-gradient(90deg,#4C8DFF,#7B6CFF);color:#fff;border:0}.dact .dbtn.dis{opacity:.4}
+.dev-pc #chat .dcard .pvw,.dev-tab #chat .dcard .pvw{max-height:420px}
 </style>
 </head>
 <body>
@@ -1842,7 +1849,7 @@ Object.assign(CUS,{
  gaIssued:o=>({bd:'<div class="note">発行して送った書類の控えです。押すと中身を確認・再送・PDFにできます。</div>'+
    '<div class="chips">'+['すべて','人','お店'].map((x,i)=>'<span data-x="fn" data-f="chipx" class="'+(i===0?'on':'')+'">'+x+'</span>').join('')+'</div>'+
    byType([['雇用契約書（見本 五郎）','12月12日・アプリとLINE','本人が記入中','or'],['労働条件通知書（見本 五郎）','12月12日・アプリとLINE','受け取り済み','pos'],['在職証明書（見本 花子）','12月5日・PDF','送信済み','pos'],['取引の確認書（見本商事）','12月9日・メール','送信済み','pos'],['雇用契約書（見本 花子）','11月2日・アプリとLINE','受け取り済み','pos']],x=>x[0].replace(/（.*$/,''),x=>'<div class="row go1" data-x="fn" data-f="docView" data-n="'+x[0]+'"><span>'+x[0]+'<small>'+x[1]+'</small></span><b class="sm '+x[3]+'">'+x[2]+' ›</b></div>')+'<div class="note">本人が書いて送り返したものは「届いた書類」に入ります。</div>',ft:''}),
- gaIssue:o=>{if(ISSB&&ISSB.k==='ga'){const n=ISSB.n,d=DOCD(n);ISSB=null;return {bd:'<div class="okb"><i>✓</i><div><b>'+n+'のひな形で作ります</b><small>書式原本で確定しているひな形を使います。スタッフの登録から中身が入りました。</small></div></div>'+d[0],ft:d[1]}}return ({bd:card('作りかけ <em>1件</em>','<div class="box"><div class="row go1" data-x="fn" data-f="docDraft" data-n="入社書類（見本 六郎）"><span>入社書類（見本 六郎）<small>AIが中身を入れた・確認待ち</small></span><b class="sm or">続ける ›</b></div></div>')+
+ gaIssue:o=>{const pre=ISSB&&ISSB.k==='ga'?ISSB.n:null;ISSB=null;return {bd:'<div class="note">書類を作る画面（AIと相談）を開いています…</div>',ft:'',init:()=>{openChat('doc');if(pre&&DTYPES.includes(pre)){const x=document.getElementById('chx');x.value='五郎さんの'+pre+'を作って';x.dispatchEvent(new Event('input'))}}};if(ISSB&&ISSB.k==='ga'){const n=ISSB.n,d=DOCD(n);ISSB=null;return {bd:'<div class="okb"><i>✓</i><div><b>'+n+'のひな形で作ります</b><small>書式原本で確定しているひな形を使います。スタッフの登録から中身が入りました。</small></div></div>'+d[0],ft:d[1]}}return ({bd:card('作りかけ <em>1件</em>','<div class="box"><div class="row go1" data-x="fn" data-f="docDraft" data-n="入社書類（見本 六郎）"><span>入社書類（見本 六郎）<small>AIが中身を入れた・確認待ち</small></span><b class="sm or">続ける ›</b></div></div>')+
    card('使うひな形 <em>書式原本から</em>','<div class="box">'+[['雇用契約書','スタッフの登録から名前・時給などが入る'],['労働条件通知書','スタッフの登録から入る'],['在職証明書','スタッフに頼まれたとき'],['取引・契約の確認書','業者の情報から入る']].map(x=>'<div class="row go1" data-x="fn" data-f="docDraft" data-n="'+x[0]+'"><span>'+x[0]+'<small>'+x[1]+'</small></span><b>›</b></div>').join('')+'</div><div class="note">書式原本にないひな形は、先に「ひな形を作る」で作ります。</div>'),ft:''})},
  gaMake:o=>({bd:card('作りかけの書類 <em>2件</em>','<div class="box">'+[['入社書類（見本 六郎）','AIの下書きができた','確認待ち','or','docDraft'],['在職証明書（見本 七郎）','中身を直している','直し中','','docDraft']].map(x=>'<div class="row go1" data-x="fn" data-f="'+x[4]+'" data-n="'+x[0]+'"><span>'+x[0]+'<small>'+x[1]+'</small></span><b class="sm '+x[3]+'">'+x[2]+' ›</b></div>').join('')+'</div><div class="note">確定して保管すると「書式原本」に入ります。スタッフや業者に送るのは「書式原本」からです。</div>')+
    card('人の書類 <em>スタッフの登録から入る</em>','<div class="box">'+[['入社書類','雇用契約書・労働条件通知書・誓約書・身元保証書・通勤経路届'],['退職の書類','退職届のひな形・退職証明書'],['在職証明書','スタッフに頼まれたとき'],['労働条件の変更','時給や働く時間が変わったとき']].map(x=>'<div class="row go1" data-x="fn" data-f="docDraft" data-n="'+x[0]+'"><span>'+x[0]+'<small>'+x[1]+'</small></span><b>›</b></div>').join('')+'</div>')+
@@ -2205,10 +2212,13 @@ Object.assign(EN2,{"次郎": "Jiro", "押し忘れ（本人の依頼・承認ず
 Object.assign(EN2,{"休憩 まだ": "No break yet"});
 Object.assign(EN2,{"「シフトを編集（下書き）」から通知します。": "Notify from \"Edit shifts (draft)\".", "まだ変更はありません。": "No changes yet.", "下書きの変更": "Draft changes", "下書きをすべて削除": "Delete all drafts", "人件費の目安（明日〜31日）": "Labor estimate (tomorrow–31st)", "日を選んで、人ごとに区分を押すと下書きに入ります。まだだれにも知らせません。": "Pick a day and tap a shift for each person to add it to the draft. Nobody is notified yet.", "明日から12月31日まで": "Tomorrow to Dec 31", "直したものは下書きにたまります。最後に「まとめて全員に通知」で、変わる人にだけ1回知らせます。": "Changes collect in the draft. At the end, \"Notify everyone\" tells only the affected people, once.", "直す日": "Day to edit", "変更がありません": "No changes", "先に変更を入れてください": "Make a change first", "✓ 下書きから1件削除しました": "✓ Removed 1 item from the draft", "✓ 下書きをすべて削除しました": "✓ All drafts deleted"});
 function shEN(t){if(t==='休み')return 'Off';const m=t.match(/^(\S+)( .+)?$/);return (EN2[m[1]]||m[1])+(m[2]?m[2].replace('〜','–'):'')}
+Object.assign(EN2,{"書類を作る": "Make a document", "書類・直したいことを書く": "Document or changes", "書面を確かめました": "I checked the document", "PDFで保存": "Save as PDF", "本人に送る": "Send to the person", "押すと大きく見られます": "Tap to enlarge", "変えたところ": "Changes", "入れた情報（スタッフの登録・会社の情報から）": "Information used (staff registration · company info)", "五郎さんの雇用契約書を作って": "Make Goro's employment contract", "五郎さんの労働条件通知書を作って": "Make Goro's working conditions notice", "花子さんの在職証明書を作って": "Make Hanako's employment certificate", "先に書面を開いて確かめて、「書面を確かめました」を押してください": "Open and check the document first, then tap \"I checked the document\"", "✕ の所（このままでは使えない所）を直してからにしてください": "Fix the ✕ items (unusable as is) first"});
 const WDL={'日':'Sunday','月':'Monday','火':'Tuesday','水':'Wednesday','木':'Thursday','金':'Friday','土':'Saturday'};
 Object.assign(EN2,{"固定費の中身を見る（経理）›": "See fixed cost details (Accounting) ›", "経理の固定費から自動（14件）": "Auto from accounting fixed costs (14 items)"});
 Object.assign(EN2,{"店の分は本部の経費を除く": "Store figures exclude HQ costs"});
 const DYN=[
+ [/^書類づくり あと (\d+) \/ 10回$/,(m,a)=>'Documents: '+a+' / 10 left'],
+ [/^(.+)の下書き（(\d+)版目）$/,(m,a,b)=>'Draft '+(EN2[a]||a)+' (version '+b+')'],
  [/^1日あたり (.+)万円・お客さま 約(\d+)人（営業(\d+)日・客単価([\d,]+)円）$/,(m,a,b,c,d)=>'¥'+manEN(a)+' a day · about '+b+' guests ('+c+' open days · ¥'+d+' per guest)'],
  [/^お客さま 約(\d+)人（今月の客単価 ([\d,]+)円）$/,(m,a,b)=>'About '+a+' guests (this month avg ¥'+b+')'],
  [/^1日平均 (\d+)人$/,(m,a)=>a+' a day on average'],
@@ -2332,7 +2342,7 @@ function ROLEBOX(r){if(r<0)return OWNBOX();const on=r===9?RP.o:RP[['m','e','s'][
  return '<div id="rlb">'+G.map(g=>card(g[0],'<div class="box">'+g[1].map(x=>(r>0&&r<9&&PAID.includes(i)?(i++,'<div class="row lk" data-x="fn" data-f="paidLock"><span>'+x[0]+'<small>管理社員だけ（月300円）</small></span><i class="tgl"></i></div>'):'<div class="row" data-x="sw"><span>'+x[0]+(x[1]?'<small>'+x[1]+'</small>':'')+'</span><i class="tgl'+(on[i++]?' on':'')+'"></i></div>')).join('')+'</div>')).join('')+'</div>'+['<div class="note">管理社員のはじめの形：経営者だけのこと（契約・料金・解約・紹介・役わりの中身）以外はぜんぶ。その店の店長を想定。</div>','<div class="note">社員のはじめの形：売上・経費・棚卸しを入れる、売上表・目標を見る、マニュアル、衛生の確認、今日の出勤。「管理社員だけ」の項目を使う人は、管理社員（月300円）にしてください。</div>','<div class="note">スタッフのはじめの形：基本だけ（打刻・シフトの希望・自分の記録・依頼・お知らせ・衛生の記録）。「管理社員だけ」の項目を使う人は、管理社員（月300円）にしてください。</div>'][r]+'<span class="pill" data-x="ok" data-m="✓ はじめの形に戻しました">はじめの形に戻す ›</span>'}
 
 let ISSB=null;
-function DOCD(n){return [card('だれの書類 <em>スタッフの登録から</em>',kv([['名前','見本 五郎'],['入社日','2026年12月16日'],['時給','昼 1,050円・夜 1,200円'],['交通費','1日 400円まで']]))+
+function DOCD(n){return [card('だれの書類 <em>スタッフの登録から</em>',kv([['名前','見本 五郎'],['入社日','2026年12月16日'],['時給','昼 1,100円・夜 1,200円'],['交通費','1日 400円まで']]))+
    card('AIが入れた中身 <em>書式原本のひな形</em>','<div class="note" style="margin:0">株式会社 見本フーズ（以下「会社」）と 見本 五郎（以下「本人」）は、次のとおり雇用契約を結びます。<br>1. 働く場所　焼肉 見本店<br>2. 契約の期間　2026年12月16日から<br>3. 試用期間　2か月 …</div>')+
    '<label class="fld"><small>内容を修正（ひな形の形はそのまま）</small><textarea placeholder="例：試用期間を3か月にして"></textarea></label><span class="pill" data-x="ok" data-m="✓ 作り直しました">作り直す ›</span><span class="pill" data-x="fn" data-f="pdfDoc" data-n="'+n+'">PDFを作って保存 ›</span>',
    '<div class="go" data-x="fn" data-f="fmtSend" data-n="'+n+'">確認して送る</div>']}
@@ -2463,7 +2473,7 @@ Object.assign(FN,{slipMode(t){t.parentNode.querySelectorAll('span').forEach(x=>x
    '<div class="go" data-x="ok" data-to="書類の保管" data-m="✓ 保管しました。期限・更新に入れました">保管する</div>','重要書類を撮る',1)},
  dueItem(t){step(card(t.dataset.n,kv([['種類','契約・リース'],['期限','2026年12月31日'],['書類','原本：写真']]))+'<span class="pill" data-x="fn" data-f="docView" data-n="'+t.dataset.n+'">書類を見る ›</span><label class="fld"><small>次の期限（更新したとき）</small><input value="2027年12月31日"></label>','<div class="go" data-x="ok" data-m="✓ 更新しました">更新済みにする</div>',t.dataset.n)},
  dueAdd(){step('<label class="fld"><small>名前</small><input placeholder="例：浄化槽の点検"></label><h4>種類</h4><div class="chips">'+['許可','資格','契約・リース','点検','保険'].map((x,i)=>'<span data-x="fn" data-f="chip" class="'+(i===3?'on':'')+'">'+x+'</span>').join('')+'</div><label class="fld"><small>期限の日</small><input value="2027年3月31日"></label><span class="pill" data-x="go" data-p="総務/書類/重要書類を撮る">書類の写真を撮る ›</span>','<div class="go" data-x="ok" data-m="✓ 期限を追加しました">追加する</div>','期限を追加')},
- docDraft(t){const n=t.dataset.n;const d=DOCD(n);step(d[0],d[1],n)},
+ docDraft(t){const n=t.dataset.n,ty=DTYPES.find(x=>n.includes(x));openChat('doc');if(ty){const x=document.getElementById('chx');x.value=(n.match(/見本 (\S+)）/)?n.match(/見本 (\S+)）/)[1]:'五郎')+'さんの'+ty+'を作って';x.dispatchEvent(new Event('input'))}},
  docView(t){step(card(t.dataset.n,kv([['原本','写真・PDF'],['保存版','PDF'],['入れた日','2026年12月16日']]))+card('出す・送る','<div class="chips"><span class="on" data-x="fn" data-f="chip">原本</span><span data-x="fn" data-f="chip">保存版</span><span data-x="fn" data-f="chip">両方</span></div><div class="acts"><span class="pill" data-x="fn" data-f="pdfMake" data-n="'+t.dataset.n+'">PDF・印刷</span><span class="pill" data-x="ok" data-m="✓ 送りました">メール</span><span class="pill" data-x="ok" data-m="✓ 送りました">LINE</span></div>'),'',t.dataset.n)},
  expDel(){step('<div class="box">'+kv([['見本 八郎<small>2021年11月 退社</small>','4つ'],['見本 九郎<small>2021年12月 退社</small>','4つ']])+'<div class="note">消すもの：雇用契約書・労働条件通知書・打刻の記録・労働者名簿</div>'+'</div><div class="note">法律で残す期間（5年）が終わりました。削除すると元に戻せません。先にPDF・Excelで書き出せます。</div><div class="row" data-x="sw"><span>元に戻せないことを分かりました</span><i class="tgl"></i></div><span class="pill" data-x="ok" data-m="✓ 1か月後にまた知らせます">今は削除しない ›</span>','<div class="go" data-x="ok" data-m="✓ 2人分を消しました">2人分を削除</div>','保管の期限が来た書類')},
  gaTpl(t){const n=t.dataset.n,bs=t.dataset.base;step((bs?'<div class="okb"><i>✓</i><div><b>'+n+'の今のひな形をもとに変更します</b><small>書式原本で確定しているひな形を読み込みました。</small></div></div>':'')+card((bs?'今のひな形':'AIの案')+' <em>'+n+'</em>','<div class="note" style="margin:0">'+n+'<br>株式会社 見本フーズ（以下「会社」）と ＿＿（以下「本人」）は、次のとおり…<br>1. 働く場所　＿＿<br>2. 期間　＿＿から<br>（＿＿は発行するときにスタッフの登録から入ります）</div>')+'<label class="fld"><small>変えたいこと</small><textarea placeholder="例：試用期間の項目を追加して"></textarea></label><span class="pill" data-x="ok" data-m="✓ AIが案を直しました">AIに直してもらう ›</span>'+(bs?'<span class="pill" data-x="ok" data-m="✓ 前のひな形に戻しました">前のひな形に戻す ›</span>':'')+'<div class="note">「AIに直してもらう」は新しい案を出すだけです（何度でもできます）。書式原本はまだ変わりません。よければ「確定して書式原本へ」。</div>','<div class="go" data-x="ok" data-to="書式原本" data-m="✓ 確定して書式原本に入れました">確定して書式原本へ</div>',n+'のひな形')},
@@ -2668,7 +2678,7 @@ function docCanvas(d){const C=document.createElement('canvas');C.width=1240;C.he
  g.fillStyle='#fff';g.fillRect(0,0,1240,1754);g.fillStyle='#111';g.textBaseline='top';
  const wrap=(t,x,y,w,lh)=>{let line='';for(const ch of t){if(ch==='\n'||g.measureText(line+ch).width>w){g.fillText(line,x,y);y+=lh;line=ch==='\n'?'':ch}else line+=ch}if(line){g.fillText(line,x,y);y+=lh}return y};
  g.font='700 60px '+F;g.textAlign='center';g.fillText(d.title,620,110);g.textAlign='left';
- g.font='400 26px '+F;g.textAlign='right';['2026年12月13日','株式会社 見本フーズ','焼肉 見本店','登録番号 T1234567890123'].forEach((t,i)=>g.fillText(t,1130,210+i*38));g.textAlign='left';
+ g.font='400 26px '+F;g.textAlign='right';['2026年12月12日','株式会社 見本フーズ','焼肉 見本店','登録番号 T1234567890123'].forEach((t,i)=>g.fillText(t,1130,210+i*38));g.textAlign='left';
  g.strokeStyle='#c33';g.lineWidth=3;g.strokeRect(1010,360,110,110);g.fillStyle='#c33';g.font='700 26px '+F;g.fillText('見本',1037,400);g.fillStyle='#111';
  let y=230;const to=d.fields.find(f=>/宛名/.test(f[0]));if(to){g.font='700 36px '+F;g.fillText(to[1],110,y);g.fillRect(110,y+50,620,2);y+=90}
  g.font='400 28px '+F;d.fields.filter(f=>!/宛名/.test(f[0])).forEach(f=>{g.fillStyle='#555';g.fillText(f[0].replace(/（.*）/,''),110,y);g.fillStyle='#111';g.fillText(f[1],330,y);y+=46});
@@ -2717,7 +2727,7 @@ function slipCanvas(d){const C=document.createElement('canvas');C.width=1240;C.h
  g.fillStyle='#E8F7EF';g.fillRect(110,y,1020,90);g.fillStyle='#111';g.font='700 30px '+F;g.fillText('差引支給額（振り込む額）',140,y+28);g.font='900 44px '+F;g.textAlign='right';g.fillText(d.net,1100,y+20);g.textAlign='left';y+=120;
  if(d.leave){sec('有給休暇',d.leave)}
  g.fillStyle='#888';g.font='400 20px '+F;g.fillText('ミセノバで作成（見本の数字）',110,1712);return C}
-const DOCBODY={'雇用契約書':'株式会社 見本フーズ（以下「会社」）と 見本 五郎（以下「本人」）は、次のとおり雇用契約を結びます。\n1. 働く場所　焼肉 見本店\n2. 契約の期間　2026年12月16日から（期間の定めなし）\n3. 試用期間　2か月\n4. 仕事の中身　ホール・キッチンの仕事\n5. 働く時間　シフトによる（1日8時間・週40時間まで）\n6. 休み　シフトによる（週1日以上）\n7. 賃金　時給 昼 1,050円・夜 1,200円\n8. 交通費　1日 400円まで\n9. 賃金の締め日と支払日　月末締め・翌月25日払い\n10. 退職　辞めるときは30日前までに申し出る\n\n2026年12月16日\n会社　株式会社 見本フーズ　代表 見本 一郎\n本人　見本 五郎（署名）'};
+const DOCBODY={'雇用契約書':'株式会社 見本フーズ（以下「会社」）と 見本 五郎（以下「本人」）は、次のとおり雇用契約を結びます。\n1. 働く場所　焼肉 見本店\n2. 契約の期間　2026年12月16日から（期間の定めなし）\n3. 試用期間　2か月\n4. 仕事の中身　ホール・キッチンの仕事\n5. 働く時間　シフトによる（1日8時間・週40時間まで）\n6. 休み　シフトによる（週1日以上）\n7. 賃金　時給 昼 1,100円・夜 1,200円\n8. 交通費　1日 400円まで\n9. 賃金の締め日と支払日　月末締め・翌月25日払い\n10. 退職　辞めるときは30日前までに申し出る\n\n2026年12月16日\n会社　株式会社 見本フーズ　代表 見本 一郎\n本人　見本 五郎（署名）'};
 
 /* 給与明細：画面の中身から書面を作り、いちばん上に出す */
 const SLIPOK={};
@@ -2738,11 +2748,13 @@ let AIN=7;const CHATLOG=[['ai','お店の数字（売上・経費・資金繰り
 let CATT=[];
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function chatMsg(who,t,att){return '<div class="cm '+who+'">'+(att&&att.length?'<div class="cma">'+att.map(a=>a.u?'<img src="'+a.u+'" alt="">':'<span>'+esc(a.n)+'</span>').join('')+'</div>':'')+(t?'<div class="cmb">'+esc(t).replace(/\n/g,'<br>')+'</div>':'')+'</div>'}
-function openChat(){let c=document.getElementById('chat');if(!c){c=document.createElement('div');c.id='chat';ph.appendChild(c)}
- c.innerHTML='<div class="chw"><div class="chh"><span class="chb" data-c="close">‹ 戻る</span><b>AIに相談</b><small id="chn">今月あと '+AIN+' / 10回</small></div>'+
-  '<div class="chl" id="chl">'+CHATLOG.map(m=>chatMsg(m[0],m[1])).join('')+'<div class="chs">'+['今月の人件費は？','12月6日の売上は？','今月の利益の見込みは？','お金は足りる？','損益分岐点を下げるには？'].map(x=>'<span data-c="sug">'+x+'</span>').join('')+'</div></div>'+
+let CHMODE='ai';const DOCLOG=[['ai','どの書類を作りますか？だれの書類かも書いてください。スタッフの登録と会社の情報から中身を入れて、下書きを出します。直したいことを書けば、何度でも直します。最後に書面を確かめてから、PDFで保存・本人に送ります。']];
+function logHtml(L){return L.map(m=>m[2]?chatMsg(m[0],m[1])+dCard(DOCS.find(x=>x.id===m[2]&&x.v===m[3])):chatMsg(m[0],m[1])).join('')}
+function openChat(mode,preset){CHMODE=mode||'ai';const DM=CHMODE==='doc';let c=document.getElementById('chat');if(!c){c=document.createElement('div');c.id='chat';ph.appendChild(c)}
+ c.innerHTML='<div class="chw"><div class="chh"><span class="chb" data-c="close">‹ 戻る</span><b>'+(DM?'書類を作る':'AIに相談')+'</b><small id="chn">'+(DM?'書類づくり あと '+DOCN+' / 10回':'今月あと '+AIN+' / 10回')+'</small></div>'+
+  '<div class="chl" id="chl">'+logHtml(DM?DOCLOG:CHATLOG)+'<div class="chs">'+(DM?['五郎さんの雇用契約書を作って','五郎さんの労働条件通知書を作って','花子さんの在職証明書を作って']:['今月の人件費は？','12月6日の売上は？','今月の利益の見込みは？','お金は足りる？','損益分岐点を下げるには？','五郎さんの雇用契約書を作って']).map(x=>'<span data-c="sug">'+x+'</span>').join('')+'</div></div>'+
   '<div class="chi"><div class="cht" id="cht"></div><div class="chp" id="chp" hidden>'+[['cam','カメラで撮る'],['img','写真・動画を選ぶ'],['file','ファイル（PDFなど）'],['num','お店の数字を添える']].map(x=>'<span data-c="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>'+
-  '<div class="chr"><span class="chplus" data-c="plus">＋</span><textarea id="chx" rows="1" placeholder="AIに相談する"></textarea><span class="chmic" data-c="mic" title="声で入れる"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="chsend" data-c="send">↑</span></div><div class="chnote">AIの答えは目安です。決めるのはお店です。</div></div></div>';
+  '<div class="chr"><span class="chplus" data-c="plus">＋</span><textarea id="chx" rows="1" placeholder="'+(DM?'書類・直したいことを書く':'AIに相談する')+'"></textarea><span class="chmic" data-c="mic" title="声で入れる"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span class="chsend" data-c="send">↑</span></div><div class="chnote">AIの答えは目安です。決めるのはお店です。</div></div></div>';
  c.classList.add('on');CATT=[];const L=c.querySelector('#chl');L.scrollTop=L.scrollHeight;
  const x=c.querySelector('#chx');x.addEventListener('input',()=>{x.style.height='auto';x.style.height=Math.min(140,x.scrollHeight)+'px'});
  c.onclick=e=>{const t=e.target.closest('[data-c]');if(!t)return;const k=t.dataset.c;
@@ -2753,7 +2765,14 @@ function openChat(){let c=document.getElementById('chat');if(!c){c=document.crea
   if(k==='num'){c.querySelector('#chp').hidden=true;CATT.push({n:'売上表・資金繰り（12月）',u:null});chatAtt();return}
   if(k==='rm'){CATT.splice(+t.dataset.i,1);chatAtt();return}
   if(k==='mic'){chatMic(t);return}
-  if(k==='send'){chatSend();return}};
+  if(k==='send'){chatSend();return}
+  if(k==='pv'){FN.pvOpen({dataset:{k:t.dataset.k}});return}
+  const cd=t.closest('.dcard');if(cd&&/^d(ok|pdf|send)$/.test(k)){const d=DOCS.find(x=>x.id===+cd.dataset.doc&&x.v===+cd.dataset.v),w=dCheck(d);
+   if(k==='dok'){d.ok=!d.ok;cd.closest('.cm').outerHTML=dCard(d,cd.querySelector('b').textContent);return}
+   if(!d.ok){toast('先に書面を開いて確かめて、「書面を確かめました」を押してください',2800);return}
+   if(w.length){toast('✕ の所（このままでは使えない所）を直してからにしてください',2800);return}
+   if(k==='dpdf'){makePdf(dDoc(d));return}
+   if(k==='dsend'){const L=document.getElementById('chl'),m='✓ '+d.who+'さんのアプリに'+d.type+'（'+d.v+'版目）を送りました。本人が中身を確かめて名前を書いて返すと、総務 › 書類 › 届いた書類 に入ります。（見本：本物のアプリでは、本人のアプリとLINEに届きます）';L.insertAdjacentHTML('beforeend',chatMsg('ai',m));(CHMODE==='doc'?DOCLOG:CHATLOG).push(['ai',m]);L.scrollTop=L.scrollHeight;return}}};
  x.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();chatSend()}})}
 function chatAtt(){const a=document.getElementById('cht');a.innerHTML=CATT.map((x,i)=>'<span class="chat1">'+(x.u?'<img src="'+x.u+'" alt="">':'<em>'+esc(x.n)+'</em>')+'<i data-c="rm" data-i="'+i+'">✕</i></span>').join('')}
 let CREC=null;
@@ -2761,6 +2780,65 @@ function chatMic(t){const x=document.getElementById('chx');if(t.classList.contai
  t.classList.add('rec');x.placeholder='聞いています…（もう一度押すと止まります）';const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(SR){try{CREC=new SR();CREC.lang=document.documentElement.lang==='en'?'en-US':'ja-JP';CREC.interimResults=false;CREC.onresult=e=>{x.value=(x.value?x.value+' ':'')+e.results[0][0].transcript;x.dispatchEvent(new Event('input'))};CREC.onend=()=>{t.classList.remove('rec');x.placeholder='AIに相談する';CREC=null};CREC.start()}catch(_){CREC=null}}}
 /* ===== AIに相談：アプリに入っている数字から答える（見本では、聞かれたことに合う数字をアプリの中から探して答える） ===== */
+/* ===== 書類づくり（AIと相談しながら）：AIに相談と同じ画面で作る。書面を見て確かめてから保存・送る ===== */
+const MINW={pref:'宮城県',yen:1098,from:'2026年10月1日'};   /* 宮城労働局 令和8年度の宮城県最低賃金 */
+const PINFO={'見本 五郎':{k:'スタッフ',join:'2026年12月16日',day:1100,night:1200,tr:400,job:'ホール・キッチンの仕事',place:'焼肉 見本店'},
+ '見本 花子':{k:'スタッフ',join:'2024年4月1日',day:1100,night:1100,tr:500,job:'ホール・キッチンの仕事',place:'焼肉 見本店'},
+ '見本 次郎':{k:'スタッフ',join:'2026年12月1日',day:1100,night:1100,tr:400,job:'ホールの仕事',place:'焼肉 見本店'},
+ '見本 三郎':{k:'スタッフ',join:'2025年6月1日',day:1150,night:1150,tr:400,job:'キッチンの仕事',place:'焼肉 見本店'},
+ '見本 四郎':{k:'スタッフ',join:'2026年7月1日',day:1100,night:1100,tr:300,job:'ホールの仕事',place:'焼肉 見本店'},
+ '見本 太郎':{k:'社員',join:'2021年4月1日',mon:250000,tr:15000,job:'店長補佐・ホール・キッチンの仕事',place:'焼肉 見本店'},
+ '見本 誠':{k:'社員',join:'2023年10月1日',mon:190000,tr:13050,job:'キッチンの仕事',place:'焼肉 見本店'}};
+const DTYPES=['雇用契約書','労働条件通知書','在職証明書'];
+let DOCN=7,DOCS=[],DCUR=null;   /* 書類づくりは月10回（今月あと7回）。1つの書類を作るときに1回。直すのは回数に入らない */
+function dNew(type,who){const p=PINFO[who]||PINFO['見本 五郎'];return {id:DOCS.length+1,type,who,v:1,f:{place:p.place,start:p.join,term:'期間の定めなし',trial:p.k==='社員'?'3か月':'2か月',job:p.job,hours:'シフトによる（1日8時間・週40時間まで）',rest:'6時間を超える日は45分、8時間を超える日は1時間',off:'シフトによる（週1日以上・定休日 水曜）',pay:p.mon?'月給 '+p.mon.toLocaleString()+'円':'時給 昼 '+p.day.toLocaleString()+'円・夜 '+p.night.toLocaleString()+'円',day:p.day,night:p.night,mon:p.mon,tr:p.tr,cut:'月末締め・翌月25日払い',quit:'14日前',ins:p.k==='社員'||(p.day&&who==='見本 花子')?'健康保険・厚生年金・雇用保険に入る':'週20時間以上になったら雇用保険に入る',k:p.k},chg:[],ok:false}}
+function dBody(d){const f=d.f,co='株式会社 見本フーズ';
+ if(d.type==='在職証明書')return '下記の者は、当社に在職していることを証明します。\n\n氏名　'+d.who+'\n入社日　'+f.start+'\n仕事の中身　'+f.job+'\n働く場所　'+f.place+'\n雇用の形　'+(f.k==='社員'?'正社員':'パート・アルバイト')+'\n\n2026年12月12日\n'+co+'　代表取締役 見本 一郎';
+ const L=[['働く場所',f.place],['契約の期間',f.start+'から（'+f.term+'）'],['試用期間',f.trial],['仕事の中身',f.job],['働く時間',f.hours],['休憩',f.rest],['休み',f.off],['賃金',f.mon?'月給 '+f.mon.toLocaleString()+'円':'時給 昼 '+f.day.toLocaleString()+'円・夜 '+f.night.toLocaleString()+'円（22時〜5時は25%増し）'],['交通費',f.mon?'月 '+f.tr.toLocaleString()+'円まで':'1日 '+f.tr.toLocaleString()+'円まで'],['賃金の締め日と支払日',f.cut],['社会保険・雇用保険',f.ins],['辞めるとき',f.quit+'までに申し出る']];
+ return co+'（以下「会社」）と '+d.who+'（以下「本人」）は、'+(d.type==='雇用契約書'?'次のとおり雇用契約を結びます。':'次の労働条件で働くことを通知します。')+'\n'+L.map((x,i)=>(i+1)+'. '+x[0]+'　'+x[1]).join('\n')+'\n\n'+(d.type==='雇用契約書'?'この契約書を2通作り、会社と本人が1通ずつ持ちます。\n\n会社　'+co+'　代表取締役 見本 一郎　　印\n本人　住所　　　　　　　　氏名　　　　　　　　印':'2026年12月12日　'+co+'　代表取締役 見本 一郎')}
+function dDoc(d){return {title:d.type,fields:[['宛名',d.who+' 様']],rows:[],body:dBody(d)}}
+function dCheck(d){return dChk(d).filter(x=>x[0]).map(x=>x[1])}
+function dChk(d){const f=d.f,w=[];if(d.type==='在職証明書')return w;if(!f.mon&&Math.min(f.day,f.night)<MINW.yen)w.push([1,'時給 '+Math.min(f.day,f.night).toLocaleString()+'円は、'+MINW.pref+'の最低賃金（'+MINW.yen.toLocaleString()+'円・'+MINW.from+'から）より低いです。このままでは使えません。']);
+ const tm=String(f.trial).match(/(\d+)か月/);if(tm&&+tm[1]>6)w.push([0,'試用期間が長めです（ふつうは6か月まで）。社労士に確かめてください。']);
+ const qd=String(f.quit).match(/(\d+)日前/);if(qd&&+qd[1]>14)w.push([0,'「'+f.quit+'までに申し出る」はお願いとして書けますが、法律では本人は2週間前に申し出れば辞められます。']);
+ return w}
+/* 直したいことを読む（見本では、よく使う直し方を読む。本物のアプリではAIが文を読んで直す） */
+function dEdit(d,q){const f=d.f,t=q.replace(/\s/g,'').replace(/,/g,''),c=[];const set=(k,lb,v)=>{const o=k==='pay'?null:f[k];if(String(o)===String(v))return;c.push([lb,o,v]);f[k]=v};
+ let m;
+ if(m=t.match(/試用期間(?:を|は)?(なし|無し|(\d+)か?ヶ?カ?月)/))set('trial','試用期間',m[1].replace(/[ヶカ]/,'か').replace(/(\d+)月/,'$1か月').replace('無し','なし'));
+ if(m=t.match(/(昼|夜)?(?:の)?時給(?:を|は)?(昼|夜)?(\d{3,5})円?/)){const v=+m[3],k=m[1]||m[2];if(k!=='夜'&&v!==f.day){c.push(['時給（昼）',f.day.toLocaleString()+'円',v.toLocaleString()+'円']);f.day=v}if(k!=='昼'&&v!==f.night){c.push(['時給（夜）',f.night.toLocaleString()+'円',v.toLocaleString()+'円']);f.night=v}}
+ if(m=t.match(/月給(?:を|は)?(\d{5,7})円?/)){c.push(['月給',(f.mon||0).toLocaleString()+'円',(+m[1]).toLocaleString()+'円']);f.mon=+m[1]}
+ if(m=t.match(/交通費(?:を|は)?(\d{3,6})円?/)){const v=+m[1];if(v!==f.tr){c.push(['交通費',f.tr.toLocaleString()+'円',v.toLocaleString()+'円']);f.tr=v}}
+ if(m=t.match(/(駅前店|見本店)/))set('place','働く場所',m[1]==='駅前店'?'焼肉 見本 駅前店':'焼肉 見本店');
+ if(m=t.match(/(?:入社日|始まり|開始|契約の?期間の?始め)(?:を|は)?(\d{1,2})月(\d{1,2})日/))set('start','契約の始まり',(+m[1]>=12?'2026':'2027')+'年'+m[1]+'月'+m[2]+'日');
+ if(m=t.match(/(\d+)(年|か月|ヶ月)(?:の|で)?(?:契約|期間)/)){const n=m[1]+(m[2]==='年'?'年':'か月');set('term','期間',n+'の期間の定めあり（更新することがある）')}
+ if(/期間の定めなし|無期/.test(t))set('term','期間','期間の定めなし');
+ if(m=t.match(/(?:辞める|退職|やめる)[^0-9]*(\d+)日前/))set('quit','辞めるとき',m[1]+'日前');
+ if(m=t.match(/支払日?(?:を|は)?(\d{1,2})日/))set('cut','支払日','月末締め・翌月'+m[1]+'日払い');
+ if(m=t.match(/(ホール|キッチン)(?:だけ|のみ)/))set('job','仕事の中身',m[1]+'の仕事');
+ if(m=t.match(/休み(?:を|は)?週(\d)日/))set('off','休み','シフトによる（週'+m[1]+'日以上・定休日 水曜）');
+ if(m=t.match(/1日(\d+)時間/))set('hours','働く時間','シフトによる（1日'+m[1]+'時間・週40時間まで）');
+ if(/社会保険(に|を)?(入る|加入)/.test(t))set('ins','社会保険','健康保険・厚生年金・雇用保険に入る');
+ return c}
+function dCard(d,label){const k='doc_'+d.id+'_'+d.v,u=docCanvas(dDoc(d)).toDataURL('image/jpeg',.85);PVS[k]=u;const W=dChk(d),w=W.filter(x=>x[0]).map(x=>x[1]),soft=W.filter(x=>!x[0]).map(x=>x[1]),p=PINFO[d.who]||{};
+ return '<div class="cm ai"><div class="cmb dcard" data-doc="'+d.id+'" data-v="'+d.v+'"><b>'+(label||d.type+'の下書き（'+d.v+'版目）')+'</b>'+
+  '<div class="pvw" data-c="pv" data-k="'+k+'"><img src="'+u+'" alt=""><span>押すと大きく見られます</span></div>'+
+  (d.chg.length?'<div class="dchg"><small>変えたところ</small>'+d.chg.map(x=>'<div>'+esc(x[0])+'：'+esc(String(x[1]))+' → <b>'+esc(String(x[2]))+'</b></div>').join('')+'</div>':'')+
+  '<div class="dsrc"><small>入れた情報（スタッフの登録・会社の情報から）</small><div>'+esc(d.who)+'・'+esc(p.k||'')+'・入社 '+esc(d.f.start)+(d.type==='在職証明書'?'・'+esc(d.f.job)+'・'+esc(d.f.place):'・'+(d.f.mon?'月給 '+d.f.mon.toLocaleString()+'円':'時給 昼 '+d.f.day.toLocaleString()+'円／夜 '+d.f.night.toLocaleString()+'円')+'・交通費 '+d.f.tr.toLocaleString()+'円')+'</div></div>'+
+  (w.length?'<div class="dwarn">'+w.map(x=>'<div>✕ '+esc(x)+'</div>').join('')+'</div>':'<div class="dokk">'+(d.type==='在職証明書'?'✓ 名前・入社日・仕事の中身を、スタッフの登録と合わせました':'✓ 最低賃金（'+MINW.pref+' '+MINW.yen.toLocaleString()+'円）・休憩の時間・試用期間を確かめました')+'</div>')+(soft.length?'<div class="dwarn soft">'+soft.map(x=>'<div>⚠ '+esc(x)+'</div>').join('')+'</div>':'')+
+  '<div class="dhint">直したいことは、下に書いて送ってください（例：試用期間を3か月にして／夜の時給を1,250円に／交通費を500円に）。法律の判断がいる所は社労士に確かめてください。</div>'+
+  '<div class="dact"><span class="dchk'+(d.ok?' on':'')+'" data-c="dok">'+(d.ok?'✓ ':'')+'書面を確かめました</span><span class="dbtn'+(d.ok&&!w.length?'':' dis')+'" data-c="dpdf">PDFで保存</span><span class="dbtn'+(d.ok&&!w.length?'':' dis')+'" data-c="dsend">本人に送る</span></div></div></div>'}
+function dLast(){return DCUR&&document.querySelector('#chl .dcard[data-doc="'+DCUR.id+'"][data-v="'+DCUR.v+'"]')}
+function docAnswer(q){const t=q.replace(/\s/g,'');const ty=DTYPES.find(x=>t.includes(x))||(/契約書/.test(t)?'雇用契約書':/通知書/.test(t)?'労働条件通知書':/在職/.test(t)?'在職証明書':null);
+ const who=Object.keys(PINFO).find(n=>t.includes(n.replace('見本 ',''))||t.includes(n.replace(/\s/g,'')));
+ if(ty&&/(作|つく|出し|書い|お願い|ほしい|欲しい)/.test(t)){if(!who)return {txt:'だれの'+ty+'を作りますか？名前を書いてください（例：五郎さんの'+ty+'を作って）。\n登録されている人：'+Object.keys(PINFO).map(n=>n.replace('見本 ','')).join('・')};
+  if(DOCN<=0)return {txt:'今月の書類づくりはあと0回です（来月1日に戻ります）。'};DOCN--;const d=dNew(ty,who);DOCS.push(d);DCUR=d;
+  return {txt:who+'さんの'+ty+'の下書きを作りました。スタッフの登録と会社の情報から入れています。書面を開いて、名前・期間・賃金・時間をよく確かめてください（書類づくり 今月あと'+DOCN+'回）。',doc:d}}
+ if(DCUR&&!/人件費|売上|利益|分岐|固定費|資金|借入/.test(t)){const was=JSON.stringify(DCUR.f);const n=Object.assign({},DCUR,{f:Object.assign({},DCUR.f),v:DCUR.v+1,ok:false});const c=dEdit(n,q);
+  if(!c.length)return {txt:'ごめんなさい、その直し方は見本では読み取れませんでした。たとえば次のように書いてください。\n・試用期間を3か月にして／試用期間なし\n・夜の時給を1,250円に／時給を1,200円に\n・交通費を500円に\n・働く場所を駅前店に\n・1年の契約にして\n・辞めるときは14日前に\n・支払日を20日に\n（本物のアプリでは、AIが文を読んで直します）'};
+  n.chg=c;DOCS.push(n);DCUR=n;return {txt:'直しました（'+n.v+'版目）。前の版は残しています。変えたところを書面で確かめてください。',doc:n}}
+ return null}
+
 function avgSpend(){const D=MD.filter(o=>o.done&&!o.off);return Math.round(D.reduce((a,o)=>a+o.sales,0)/D.reduce((a,o)=>a+o.lc+o.dc,0))}
 function aiAnswer(q,att){const t=q.replace(/\s/g,''),yen=v=>Y(Math.round(v)),man=v=>(v<0?'−':'')+(Math.abs(v)/10000).toFixed(1)+'万円',pc=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
  const MS=mSum(),f=fcast(),g=gcalc(),S=MS.sales;
@@ -2795,11 +2873,12 @@ function aiAnswer(q,att){const t=q.replace(/\s/g,''),yen=v=>Y(Math.round(v)),man
  if(att&&att.length)return '添えてもらったもの（'+att.length+'件）を見ました。見本では中身を読む代わりに、受け取ったことだけを出します。本物のアプリでは、写真や書類の中の金額・日付・相手を読んで、アプリの数字とくらべて答えます。';
  return 'ごめんなさい、その聞き方ではアプリの数字が見つかりませんでした。たとえば次のように聞いてください。\n・今月の人件費は？\n・12月6日の売上は？\n・今月の利益の見込みは？\n・花子さんの今月の時間は？\n・損益分岐点は？　・固定費は？　・給料の手取りは？\n（見本は、売上表・経理・シフト・財務の数字から答えます）'}
 
-function chatSend(){const x=document.getElementById('chx'),q=x.value.trim();if(!q&&!CATT.length)return;if(AIN<=0){toast('今月の相談はあと0回です（来月1日に戻ります）',2600);return}
- const L=document.getElementById('chl');const sg=L.querySelector('.chs');if(sg)sg.remove();L.insertAdjacentHTML('beforeend',chatMsg('me',q,CATT));CHATLOG.push(['me',q]);x.value='';x.style.height='auto';const att=CATT.slice();CATT=[];chatAtt();
- AIN--;document.getElementById('chn').textContent='今月あと '+AIN+' / 10回';L.insertAdjacentHTML('beforeend','<div class="cm ai typing"><div class="cmb"><i></i><i></i><i></i></div></div>');L.scrollTop=L.scrollHeight;
- setTimeout(()=>{const tp=L.querySelector('.typing');if(tp)tp.remove();const a=aiAnswer(q,att);
-  L.insertAdjacentHTML('beforeend',chatMsg('ai',a));CHATLOG.push(['ai',a]);L.scrollTop=L.scrollHeight},1300)}
+function chatSend(){const x=document.getElementById('chx'),q=x.value.trim();if(!q&&!CATT.length)return;const DM=CHMODE==='doc',LOG=DM?DOCLOG:CHATLOG;if(!DM&&AIN<=0){toast('今月の相談はあと0回です（来月1日に戻ります）',2600);return}
+ const L=document.getElementById('chl');const sg=L.querySelector('.chs');if(sg)sg.remove();L.insertAdjacentHTML('beforeend',chatMsg('me',q,CATT));LOG.push(['me',q]);x.value='';x.style.height='auto';const att=CATT.slice();CATT=[];chatAtt();
+ if(!DM)AIN--;document.getElementById('chn').textContent=DM?'書類づくり あと '+DOCN+' / 10回':'今月あと '+AIN+' / 10回';L.insertAdjacentHTML('beforeend','<div class="cm ai typing"><div class="cmb"><i></i><i></i><i></i></div></div>');L.scrollTop=L.scrollHeight;
+ setTimeout(()=>{const tp=L.querySelector('.typing');if(tp)tp.remove();const r=docAnswer(q);if(r){L.insertAdjacentHTML('beforeend',chatMsg('ai',r.txt)+(r.doc?dCard(r.doc):''));LOG.push(r.doc?['ai',r.txt,r.doc.id,r.doc.v]:['ai',r.txt]);document.getElementById('chn').textContent=DM?'書類づくり あと '+DOCN+' / 10回':'今月あと '+AIN+' / 10回';const lc=L.lastElementChild;L.scrollTop=lc?lc.offsetTop-60:L.scrollHeight;return}
+  const a=DM?'書類のことを書いてください。たとえば「五郎さんの雇用契約書を作って」「試用期間を3か月にして」。お店の数字の相談は「AIに相談」でできます。':aiAnswer(q,att);
+  L.insertAdjacentHTML('beforeend',chatMsg('ai',a));LOG.push(['ai',a]);L.scrollTop=L.scrollHeight},1300)}
 
 /* 人ごとの役わり・この人だけの追加と外す（経営者と管理社員が 設定 › スタッフ で決める） */
 const PROLE={'見本 太郎':'m','見本 誠':'e','見本 花子':'s','見本 次郎':'s','見本 三郎':'s','見本 四郎':'s','見本 五郎':'s'};const PP={};
