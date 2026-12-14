@@ -789,6 +789,7 @@ html.sdrag,html.sdrag *{cursor:col-resize!important;user-select:none!important}
 .chnote{font-size:11px;opacity:.6;text-align:center;margin-top:6px}
 .only{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-style:normal;font-weight:800;background:rgba(255,170,60,.18);color:var(--org)}
 .row.dis1{opacity:.45}.row.sel1{cursor:pointer}.cal span.td{box-shadow:inset 0 0 0 2px #4C8DFF}.rsn .chips{margin-bottom:6px}
+.chips.sedd{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chips.sedd span{flex:none}
 </style>
 </head>
 <body>
@@ -1628,7 +1629,10 @@ function dOf(y,m,d){return new Date(y,m-1,d)}
 function wdOf(y,m,d){return dOf(y,m,d).getDay()}
 function dLab(y,m,d){return m+'月'+d+'日（'+WDJ[wdOf(y,m,d)]+'）'}
 function offDay(y,m,d){if(y===2026&&m===12)return !!calC()[d].off;return wdOf(y,m,d)===3}
-function roster(y,m,d){if(offDay(y,m,d))return [];const w=wdOf(y,m,d);return STAFF.filter(p=>p.w.includes(w))}
+function roster(y,m,d){if(offDay(y,m,d))return [];const w=wdOf(y,m,d),o=ROVR[m+'/'+d]||{};return STAFF.map(p=>{const v=o[p.n]!==undefined?o[p.n]:(p.w.includes(w)?p.sh:'休');if(v==='休')return null;if(v===p.sh)return p;const t=SHT[v];return Object.assign({},p,{sh:v,a:t[0],b:t[1],brk:t[2]})}).filter(Boolean)}
+function has(L,p){return L.some(x=>x.n===p.n)}
+const ROVR={};   /* 確定したシフトの変更（日→人→区分） */
+const SHDR={};   /* 編集の下書き（まだ知らせていない） */
 function shMin(p){return tmin(p.b)-tmin(p.a)-p.brk}                 /* 働く時間（休憩を引く） */
 function nightMin(p){return Math.max(0,Math.min(tmin(p.b),24*60)-Math.max(tmin(p.a),22*60))}
 function shCost(p){if(p.emp)return Math.round(EMPS[p.n].fix/22);return Math.round(shMin(p)/60*p.rate+nightMin(p)/60*p.rate*.25)+p.tr}
@@ -1638,7 +1642,7 @@ function dayCost(y,m,d){return roster(y,m,d).reduce((a,p)=>a+shCost(p),0)}
 const NOWM=14*60+10;
 function todayState(p){if(p.n===ME&&ROLE==='s'){if(!CLK.st)return 'まだ（'+p.a+'から）';return CLK.st==='brk'?'休憩中 '+CLK.bs+'〜':CLK.st==='out'?'退勤 '+CLK.in+'〜'+CLK.out:'出勤中 '+CLK.in+'〜'}if(p.n===ME)return '出勤中 13:58〜';
  const a=tmin(p.a),b=tmin(p.b);if(NOWM<a)return 'まだ（'+p.a+'から）';if(NOWM>=b)return '退勤 '+p.a+'〜'+p.b;return '出勤中 '+p.a+'〜'}
-function nextShift(){const p=STAFF.find(x=>x.n===ME);for(let d=TODAY;d<=31;d++){if(d===TODAY&&CLK.st==='out')continue;if(roster(2026,12,d).includes(p))return {d,p,today:d===TODAY}}return {d:TODAY,p,today:true}}
+function nextShift(){const p=STAFF.find(x=>x.n===ME);for(let d=TODAY;d<=31;d++){if(d===TODAY&&CLK.st==='out')continue;if(has(roster(2026,12,d),p))return {d,p,today:d===TODAY}}return {d:TODAY,p,today:true}}
 function inNow(){return roster(2026,12,TODAY).filter(p=>/^(出勤中|休憩中)/.test(todayState(p))).length}
 /* 自分（スタッフ）の今月の記録：きのうまで */
 /* 区切り：半月ごと／1か月ごと（権限者が 希望のしめきり・知らせの予約 で決める） */
@@ -1651,7 +1655,7 @@ function makeP(){return periods()[0]}                                       /* �
 function calMonth(mark){let h='<div class="cal">'+['日','月','火','水','木','金','土'].map(d=>'<i>'+d+'</i>').join('')+'<span></span>'.repeat(wdOf(2026,12,1));
  for(let d=1;d<=31;d++){const off=offDay(2026,12,d),n=roster(2026,12,d).length;h+='<span class="'+(off?'off':'')+(mark&&mark.includes(d)?' ed':'')+(d===TODAY?' td':'')+'" data-x="fn" data-f="shDay" data-d="'+d+'"><small>'+d+'</small>'+(off?'休み':n+'人')+'</span>'}
  return h+'</div>'}
-function myDays(){const p=STAFF.find(x=>x.n===ME);const a=[];for(let d=1;d<=31;d++)if(roster(2026,12,d).includes(p))a.push(d);return a}
+function myDays(){const p=STAFF.find(x=>x.n===ME);const a=[];for(let d=1;d<=31;d++)if(has(roster(2026,12,d),p))a.push(d);return a}
 /* 打刻（出勤する） */
 const CLK={st:null,in:'',bs:'',brk:0,out:''};
 /* 勤務実績：日をずらす */
@@ -1673,12 +1677,12 @@ function reqCnt(){return REQ.length}
 /* シフト作成 */
 const SHW={};  /* 下書き：日→{名前:区分} */
 function mkDay(P,d){const L=roster(P.y,P.m,d),off=offDay(P.y,P.m,d);if(off)return '';const dr=SHW[P.m+'/'+d]||{};
- const ppl=STAFF.map(p=>{const def=L.includes(p)?p.sh:'休',v=dr[p.n]||def;return {p,v,wish:L.includes(p)?p.sh:'休み'}}).filter(x=>x.v!=='休'||x.wish!=='休み');
+ const ppl=STAFF.map(p=>{const q=L.find(x=>x.n===p.n),def=q?q.sh:'休',v=dr[p.n]||def;return {p,v,wish:p.w.includes(wdOf(P.y,P.m,d))?p.sh:'休み'}}).filter(x=>x.v!=='休'||x.wish!=='休み');
  const cost=ppl.reduce((a,x)=>a+(x.v==='休'?0:shCostV(x.p,x.v)),0);
  return card(P.m+'/'+d+'（'+WDJ[wdOf(P.y,P.m,d)]+'） <em>人件費の目安 '+Y(cost)+'</em>','<div class="box">'+ppl.map(x=>'<div class="row"><span>'+x.p.n+'<small>希望：'+x.wish+'</small></span><span class="chips sm1">'+[...new Set([x.p.sh,'昼','夜','通し','休'])].map(c=>'<span data-x="fn" data-f="mkSet" data-k="'+P.m+'/'+d+'" data-n="'+x.p.n+'" data-v="'+c+'" class="'+(c===x.v?'on':'')+'">'+c+'</span>').join('')+'</span></div>').join('')+'</div>','mkd')}
 const SHT={昼:['11:00','15:00',0],夜:['17:00','23:00',30],昼から夜:['14:00','23:00',60],通し:['11:00','23:00',60]};
 function shCostV(p,v){if(p.emp||v===p.sh)return shCost(p);const t=SHT[v],q=Object.assign({},p,{a:v===p.sh?p.a:t[0],b:t[1],brk:v===p.sh?p.brk:t[2]});return shCost(q)}
-function mkTotal(P){let t=0,tr=0,n=0;for(let d=P.a;d<=P.b;d++){if(offDay(P.y,P.m,d))continue;const L=roster(P.y,P.m,d),dr=SHW[P.m+'/'+d]||{};STAFF.forEach(p=>{const v=dr[p.n]||(L.includes(p)?p.sh:'休');if(v==='休')return;const c=shCostV(p,v);t+=c;if(!p.emp){tr+=p.tr}n++})}return {t,tr,pay:t-tr,n}}
+function mkTotal(P){let t=0,tr=0,n=0;for(let d=P.a;d<=P.b;d++){if(offDay(P.y,P.m,d))continue;const L=roster(P.y,P.m,d),dr=SHW[P.m+'/'+d]||{};STAFF.forEach(p=>{const q=L.find(x=>x.n===p.n),v=dr[p.n]||(q?q.sh:'休');if(v==='休')return;const c=shCostV(p,v);t+=c;if(!p.emp){tr+=p.tr}n++})}return {t,tr,pay:t-tr,n}}
 let MKI=0;
 function mkBody(){const P=periods()[MKI],T=mkTotal(P),dl=pDead(P);let days='';for(let d=P.a;d<=P.b;d++)days+=mkDay(P,d);
  return '<div class="segw"><div class="seg">'+periods().map((x,i)=>'<span data-x="fn" data-f="mkPer" data-i="'+i+'" class="'+(i===MKI?'on':'')+'">'+pLab(x)+'</span>').join('')+'</div></div>'+
@@ -1687,7 +1691,7 @@ function mkBody(){const P=periods()[MKI],T=mkTotal(P),dl=pDead(P);let days='';fo
 
 Object.assign(CUS,{
  shMonth:o=>({bd:dnav('2026年12月')+calMonth(ROLE==='s'?myDays():null)+'<div class="note">数字＝その日に入る人数。'+(ROLE==='s'?'色の付いた日＝自分が入る日。':'')+'日を押すと、その日の人が出ます。</div><div id="shd"></div>'+
-   (ROLE==='s'?'':'<div class="acts"><span class="pill" data-x="fn" data-f="shEdit">シフトを編集（下書き）›</span><span class="pill" data-x="fn" data-f="xShift">給与の表を出す（Excel）</span></div>'),ft:''}),
+   (ROLE==='s'?'':(sedList().length?'<div class="warnb or" style="margin-top:10px"><b>下書き：変更 '+sedList().length+'件（まだ知らせていません）</b>「シフトを編集（下書き）」から通知します。</div>':'')+'<div class="acts"><span class="pill" data-x="fn" data-f="shEdit">シフトを編集（下書き）›</span><span class="pill" data-x="fn" data-f="xShift">給与の表を出す（Excel）</span></div>'),ft:''}),
  shMake:o=>{MKI=0;return {bd:'<div id="mkb">'+mkBody()+'</div>',ft:'<div class="go" data-x="fn" data-f="mkSend">確定して全員に通知</div>'}},
  shWish:o=>{const P=wishP(),dl=pDead(P);let rows='';for(let d=P.a;d<=P.b;d++){const lb=P.m+'/'+d+'（'+WDJ[wdOf(P.y,P.m,d)]+'）';if(offDay(P.y,P.m,d)){rows+='<div class="row stk"><span>'+lb+'</span><b class="sm">定休日</b></div>';continue}
    rows+='<div class="row stk"><span>'+lb+'</span><span class="chips sm1">'+['昼','夜','通し','休み','時刻'].map(c=>'<span data-x="fn" data-f="'+(c==='時刻'?'wishT':'wishC')+'">'+c+'</span>').join('')+'</span><div class="wt" hidden><select>'+tOpts('17:00')+'</select><b>〜</b><select>'+tOpts('23:00')+'</select></div></div>'}
@@ -1909,8 +1913,13 @@ Object.assign(FN,{
  shDay(t){const d=+t.dataset.d,L=roster(2026,12,d),e=document.getElementById('shd');cnt.querySelectorAll('.cal span.sel').forEach(x=>x.classList.remove('sel'));t.classList.add('sel');
   e.innerHTML=L.length?card(dLab(2026,12,d)+' <em>'+L.length+'人</em>','<div class="box">'+L.map(p=>'<div class="row"><span>'+p.n+(p.n===ME&&ROLE==='s'?'（自分）':'')+'<small>'+p.k+'・'+p.sh+'</small></span><b class="sm">'+p.a+'〜'+p.b+'</b></div>').join('')+'</div>'+(ROLE!=='s'?kv([['人件費の目安',Y(dayCost(2026,12,d))]]):'')+(ROLE==='s'&&L.some(p=>p.n===ME)&&d>TODAY?'<span class="pill" data-x="fn" data-f="shSwap" data-d="'+d+'">この日の交代を依頼 ›</span>':'')):card(dLab(2026,12,d),'<div class="note">定休日です</div>');e.scrollIntoView({behavior:'smooth',block:'nearest'})},
  wkNav(t){const d=+t.dataset.d;if(SHO+d>0||TODAY+SHO+d<1)return;SHO+=d;const w=document.getElementById('wkb');w.innerHTML=workBody();w.animate([{opacity:0,translate:(d<0?'-16px':'16px')+' 0'},{opacity:1,translate:'0 0'}],{duration:260,easing:EOUT})},
- shEdit(){const P=makeP(),d=18,k=P.m+'/'+d,before=mkTotal(P).t,old=Object.assign({},SHW[k]||{});SHW[k]=Object.assign({},old,{'見本 三郎':'休'});const after=mkTotal(P).t;SHW[k]=old;
-  step('<div class="warnb or"><b>下書き中：変更 1件（まだ知らせていません）</b>直したものは下書きにたまります。最後にまとめて1回だけ全員に知らせます。</div>'+card('12月18日（金） <em>変更：見本 三郎を休みに</em>','<div class="box">'+roster(2026,12,d).map(p=>'<div class="row"><span>'+p.n+'<small>'+p.sh+'</small></span><b class="sm'+(p.n==='見本 三郎'?' neg':'')+'">'+(p.n==='見本 三郎'?'休み（'+p.a+'〜'+p.b+'から変更）':p.a+'〜'+p.b)+'</b></div>').join('')+'</div>')+kv([['人件費の目安（'+pLab(P)+'）',Y(before)+' → '+Y(after)],['ちがい',Y(after-before),'pos']]),'<div class="go" data-x="ok" data-m="✓ まとめて全員に知らせました">まとめて全員に通知</div>','シフトを編集（下書き）')},
+ shEdit(t){SEDD=SEDD||firstEd();step('<div id="sedb">'+sedBody()+'</div>',sedFt(),'シフトを編集（下書き）')},
+ sedDay(t){SEDD=+t.dataset.d;sedRedraw()},
+ sedSet(t){const d=+t.dataset.d,n=t.dataset.n,v=t.dataset.v,cur=curShift(d,n);SHDR[d]=SHDR[d]||{};if(v===cur)delete SHDR[d][n];else SHDR[d][n]=v;if(!Object.keys(SHDR[d]).length)delete SHDR[d];sedRedraw()},
+ sedDel(t){const d=+t.dataset.d,n=t.dataset.n;if(SHDR[d]){delete SHDR[d][n];if(!Object.keys(SHDR[d]).length)delete SHDR[d]}sedRedraw();toast('✓ 下書きから1件削除しました',2000)},
+ sedClear(){Object.keys(SHDR).forEach(k=>delete SHDR[k]);sedRedraw();toast('✓ 下書きをすべて削除しました',2000)},
+ sedSend(){const L=sedList();if(!L.length){toast('変更がありません',2000);return}const who=new Set(L.map(x=>x.n));L.forEach(x=>{const k='12/'+x.d;ROVR[k]=ROVR[k]||{};ROVR[k][x.n]=x.v});Object.keys(SHDR).forEach(k=>delete SHDR[k]);
+  MD.forEach(o=>{if(o.done&&!o.off){const c=dayAct(o.d);o.part=c.pay;o.tr=c.tr}});recalc();shLabels();sedRedraw();stayDone('✓ 変更'+L.length+'件を確定して、関係する'+who.size+'人に知らせました')},
  shDl(){step(card('シフトの区切り','<div class="chips"><span data-x="fn" data-f="dlMode" data-v="half" class="'+(SHMODE==='half'?'on':'')+'">半月ごと（1日〜15日・16日〜末日）</span><span data-x="fn" data-f="dlMode" data-v="month" class="'+(SHMODE==='month'?'on':'')+'">1か月ごと</span></div><div class="note">シフト作成と、スタッフの「希望を出す」が、この区切りになります。</div>')+card('希望のしめきり','<div class="chips">'+[5,6,7].map(n=>'<span data-x="fn" data-f="dlDays" data-v="'+n+'" class="'+(n===SHDL?'on':'')+'">区切りの'+n+'日前</span>').join('')+'</div><div class="note">しめきりを過ぎると、スタッフは希望を出せなくなります（経営者・管理社員は直せます）。</div>')+
    card('知らせる日（予約）','<div class="chips">'+['受付の始まり','3日前','前の日','当日'].map(x=>'<span class="on" data-x="fn" data-f="tg">'+x+'</span>').join('')+'</div>'+kv([['知らせる時刻','10:00'],['送る相手','まだ希望を出していない人']])+'<div class="note">スタッフのアプリとLINEに届きます。区切りが来るたびに、同じ決まりで自動で予約されます。</div>'),'<div class="go" data-x="fn" data-f="dlSave">保存する</div>','区切り・しめきり・知らせの予約')},
  dlMode(t){t.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===t));DLM=t.dataset.v},
@@ -1918,7 +1927,7 @@ Object.assign(FN,{
  dlSave(){if(DLM)SHMODE=DLM;if(DLD)SHDL=DLD;DLM=null;DLD=null;MKI=0;shLabels();saved('✓ 保存しました（区切り：'+(SHMODE==='half'?'半月ごと':'1か月ごと')+'・しめきり：'+SHDL+'日前）')},
  mkPer(t){MKI=+t.dataset.i;const w=document.getElementById('mkb');w.innerHTML=mkBody()},
  mkSet(t){const k=t.dataset.k,n=t.dataset.n;SHW[k]=SHW[k]||{};SHW[k][n]=t.dataset.v;const w=document.getElementById('mkb'),y=cnt.querySelector('.sh-bd').scrollTop;w.innerHTML=mkBody();cnt.querySelector('.sh-bd').scrollTop=y},
- mkSend(){stayDone('✓ '+pLab(periods()[MKI])+'のシフトを決めて、全員に知らせました')},
+mkSend(){const P=periods()[MKI];Object.keys(SHW).forEach(k=>{const [m,d]=k.split('/').map(Number);if(m===P.m&&d>=P.a&&d<=P.b){ROVR[k]=Object.assign(ROVR[k]||{},SHW[k]);delete SHW[k]}});shLabels();stayDone('✓ '+pLab(periods()[MKI])+'のシフトを決めて、全員に知らせました')},
  wishSend(){stayDone('✓ '+pLab(wishP())+'の希望を出しました')},
  rqTab(t){t.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===t));const b=document.getElementById('rqb'),d=document.getElementById('rqd');
   if(t.dataset.i==='1'){b.innerHTML='<div class="note">自分の打刻を直してほしいとき、自分のシフトを代わってほしいときに使います。管理社員が出した依頼は、経営者が承認します。</div><div class="acts"><span class="pill w" data-x="fn" data-f="shFix">打刻の修正を依頼 ›</span><span class="pill w" data-x="fn" data-f="shSwap">交代を依頼 ›</span></div>'+card('自分が出した依頼',kv([['打刻の直し<small>12月2日・出勤</small>','承認された']]));d.innerHTML=''}else{b.innerHTML=reqList();d.innerHTML=reqDone()}},
@@ -1927,12 +1936,12 @@ Object.assign(FN,{
   c.animate([{opacity:1,scale:1},{opacity:0,scale:.96}],{duration:260,easing:EOUT}).onfinish=()=>{const b=document.getElementById('rqb');if(b)b.innerHTML=reqList();const d=document.getElementById('rqd');if(d)d.innerHTML=reqDone();else{const x=b&&b.nextElementSibling;if(x&&x.classList.contains('card')&&/処理したもの/.test(x.textContent))x.outerHTML=reqDone();else if(b)b.insertAdjacentHTML('afterend',reqDone())}};
   const n=document.getElementById('rqn');if(n)n.textContent=REQ.length;shLabels();toast(ok?'✓ 承認しました（本人に知らせました）':'✓ 承認しないにしました（本人に知らせました）',2400)},
  shFix(){step(card('','<label class="fld wide"><small>日にち</small><input type="date" value="2026-12-05"></label><div class="chips"><span data-x="fn" data-f="chip">出勤</span><span data-x="fn" data-f="chip">休憩に入った</span><span data-x="fn" data-f="chip">休憩を終えた</span><span class="on" data-x="fn" data-f="chip">退勤</span></div><label class="fld"><small>直したい時刻</small><input type="time" value="23:15"></label>'+rsn(['押し忘れた','位置が合わず押せなかった','スマホの電池が切れた','その他'])),'<div class="go" data-x="fn" data-f="reqSent">経営者・管理社員に送る</div>','打刻の修正を依頼')},
- shSwap(t){const me=STAFF.find(x=>x.n===ME),up=[];for(let d=TODAY+1;d<=31&&up.length<4;d++)if(roster(2026,12,d).includes(me)&&!(d===19&&REQ.some(r=>r.id===2)))up.push(d);const d0=t&&t.dataset&&+t.dataset.d||up[0];
+ shSwap(t){const me=STAFF.find(x=>x.n===ME),up=[];for(let d=TODAY+1;d<=31&&up.length<4;d++)if(has(roster(2026,12,d),me)&&!(d===19&&REQ.some(r=>r.id===2)))up.push(d);const d0=t&&t.dataset&&+t.dataset.d||up[0];
   step(card('代わってほしいシフト','<div class="chips">'+up.map(d=>'<span data-x="fn" data-f="swDay" data-d="'+d+'" class="'+(d===d0?'on':'')+'">'+dLab(2026,12,d)+' '+me.sh+'</span>').join('')+'</div>')+'<div id="swp">'+swPeople(d0)+'</div>'+card('理由',rsn(['体調が悪い','家の用事','学校・試験','その他'])),'<div class="go" data-x="fn" data-f="reqSent">依頼する</div>','交代を依頼')},
  swDay(t){t.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===t));document.getElementById('swp').innerHTML=swPeople(+t.dataset.d)},
  swAll(t){const on=!t.querySelector('.tgl').classList.contains('on');t.querySelector('.tgl').classList.toggle('on',on);cnt.querySelectorAll('#swp .row.sel1').forEach(r=>{r.classList.toggle('dis1',on);r.querySelector('.tick').classList.toggle('on',on)});toast(on?'✓ シフトが入っていない人全員に頼みます':'✓ 頼む人を選べるようにしました',2000)},
  swPick(t){const a=cnt.querySelector('#swp [data-f=swAll] .tgl');if(a&&a.classList.contains('on'))return;t.querySelector('.tick').classList.toggle('on')},
- shReply(){const me=STAFF.find(x=>x.n===ME);step(card('見本 次郎さんから交代の依頼',kv([['日にち',dLab(2026,12,18)+' 夜'],['時間','17:00〜23:00'],['理由','学校・試験'],['あなたの予定',roster(2026,12,18).includes(me)?'シフトが入っています':'シフトは入っていません','pos']])),'<div class="go" data-x="fn" data-f="swYes">交代できる</div><div class="go sub2" data-x="fn" data-f="swNo">今回はできない</div>','交代の依頼')},
+ shReply(){const me=STAFF.find(x=>x.n===ME);step(card('見本 次郎さんから交代の依頼',kv([['日にち',dLab(2026,12,18)+' 夜'],['時間','17:00〜23:00'],['理由','学校・試験'],['あなたの予定',has(roster(2026,12,18),me)?'シフトが入っています':'シフトは入っていません','pos']])),'<div class="go" data-x="fn" data-f="swYes">交代できる</div><div class="go sub2" data-x="fn" data-f="swNo">今回はできない</div>','交代の依頼')},
  swYes(){SWIN=0;shLabels();stayDone('✓ 「交代できる」と返事しました（経営者・管理社員が承認すると決まります）')},
  swNo(){SWIN=0;shLabels();stayDone('✓ 「今回はできない」と返事しました')},
  reqSent(){stayDone('✓ 送りました（経営者・管理社員が承認すると決まります）')},
@@ -1940,9 +1949,27 @@ Object.assign(FN,{
  shLvAdd(){step(card('','<label class="fld wide"><small>日にち</small><input type="date"></label><div class="chips">'+STAFF.map(p=>'<span data-x="fn" data-f="chip">'+p.n+'</span>').join('')+'</div><div class="chips"><span class="on" data-x="fn" data-f="chip">1日</span><span data-x="fn" data-f="chip">半日</span></div>'),'<div class="go" data-x="fn" data-f="lvSave">入力する</div>','有給の取得日を入力')},
  lvSave(){stayDone('✓ 入れました')}
 });
+/* シフトの編集（下書き）：確定したシフトを日ごとに変える。たまった変更は「まとめて通知」で1回だけ知らせる */
+let SEDD=0;
+function firstEd(){for(let d=TODAY+1;d<=31;d++)if(!offDay(2026,12,d))return d;return 31}
+function curShift(d,n){const q=roster(2026,12,d).find(x=>x.n===n);return q?q.sh:'休'}
+function drShift(d,n){const o=SHDR[d]||{};return o[n]!==undefined?o[n]:curShift(d,n)}
+function sedList(){const L=[];Object.keys(SHDR).map(Number).sort((a,b)=>a-b).forEach(d=>Object.keys(SHDR[d]).forEach(n=>L.push({d,n,from:curShift(d,n),v:SHDR[d][n]})));return L}
+function shTime(n,v){if(v==='休')return '休み';const p=STAFF.find(x=>x.n===n);if(v===p.sh)return v+' '+p.a+'〜'+p.b;const t=SHT[v];return v+' '+t[0]+'〜'+t[1]}
+function costWith(d,useDraft){const o=useDraft?SHDR[d]||{}:{};return STAFF.reduce((a,p)=>{const v=o[p.n]!==undefined?o[p.n]:curShift(d,p.n);return a+(v==='休'?0:shCostV(p,v))},0)}
+function sedTotal(dr){let t=0;for(let d=TODAY+1;d<=31;d++)if(!offDay(2026,12,d))t+=costWith(d,dr);return t}
+function sedBody(){const d=SEDD,L=sedList(),days=[];for(let x=TODAY+1;x<=31;x++)if(!offDay(2026,12,x))days.push(x);
+ const b=sedTotal(false),a=sedTotal(true);
+ return (L.length?'<div class="warnb or"><b>下書き中：変更 '+L.length+'件（まだ知らせていません）</b>直したものは下書きにたまります。最後に「まとめて全員に通知」で、変わる人にだけ1回知らせます。</div>':'<div class="note">日を選んで、人ごとに区分を押すと下書きに入ります。まだだれにも知らせません。</div>')+
+  card('直す日 <em>明日から12月31日まで</em>','<div class="chips sedd">'+days.map(x=>'<span data-x="fn" data-f="sedDay" data-d="'+x+'" class="'+(x===d?'on':'')+(SHDR[x]?' chg':'')+'">'+x+'（'+WDJ[wdOf(2026,12,x)]+'）'+(SHDR[x]?'●':'')+'</span>').join('')+'</div>')+
+  card(dLab(2026,12,d)+' <em>人件費の目安 '+Y(costWith(d,true))+'</em>','<div class="box">'+STAFF.map(p=>{const v=drShift(d,p.n),c=curShift(d,p.n),chg=v!==c;return '<div class="row stk"><span>'+p.n+'<small class="'+(chg?'or':'')+'">'+(chg?'変更：'+shTime(p.n,c)+' → '+shTime(p.n,v):'今：'+shTime(p.n,c))+'</small></span><span class="chips sm1">'+[...new Set([p.sh,'昼','夜','通し','休'])].map(x=>'<span data-x="fn" data-f="sedSet" data-d="'+d+'" data-n="'+p.n+'" data-v="'+x+'" class="'+(x===v?'on':'')+'">'+x+'</span>').join('')+'</span></div>'}).join('')+'</div>')+
+  card('下書きの変更 <em>'+L.length+'件</em>',L.length?'<div class="box">'+L.map(x=>'<div class="row"><span>'+x.d+'日（'+WDJ[wdOf(2026,12,x.d)]+'） '+x.n+'<small>'+shTime(x.n,x.from)+' → '+shTime(x.n,x.v)+'</small></span><span class="pill sm" data-x="fn" data-f="sedDel" data-d="'+x.d+'" data-n="'+x.n+'">削除</span></div>').join('')+'</div>'+kv([['人件費の目安（明日〜31日）',Y(b)+' → '+Y(a)],['ちがい',(a-b>0?'+':a-b<0?'−':'')+Y(Math.abs(a-b)),a-b>0?'neg':a-b<0?'pos':'']])+'<span class="pill" data-x="fn" data-f="sedClear">下書きをすべて削除</span>':'<div class="note">まだ変更はありません。</div>')}
+function sedFt(){const n=sedList().length;return n?'<div class="go" data-x="fn" data-f="sedSend">まとめて全員に通知（'+n+'件）</div>':'<div class="go dis" data-need="先に変更を入れてください">まとめて全員に通知</div>'}
+function sedRedraw(){const b=document.getElementById('sedb');if(!b)return;const y=cnt.querySelector('.sh-bd').scrollTop;b.innerHTML=sedBody();cnt.querySelector('.sh-bd').scrollTop=y;const f=cnt.querySelector('.sh-ft .go:not(.bk)');if(f){const w=document.createElement('div');w.innerHTML=sedFt();f.replaceWith(w.firstChild)}}
+
 let DLM=null,DLD=null;
 function rsn(L){return '<div class="rsn"><h4 style="margin:6px 0">理由</h4><div class="chips">'+L.map((x,i)=>'<span data-x="fn" data-f="rsnC" class="'+(i===1?'on':'')+'">'+x+'</span>').join('')+'</div><label class="fld" hidden><small>その他の理由</small><textarea placeholder="理由を書いてください"></textarea></label></div>'}
-function swPeople(d){const L=roster(2026,12,d),fr=STAFF.filter(p=>!L.includes(p)&&p.n!==ME),bz=L.filter(p=>p.n!==ME);
+function swPeople(d){const L=roster(2026,12,d),fr=STAFF.filter(p=>!has(L,p)&&p.n!==ME),bz=L.filter(p=>p.n!==ME);
  return card('交代を頼む相手 <em>'+dLab(2026,12,d)+'</em>','<div class="box">'+(fr.length?fr.map((p,i)=>'<div class="row sel1" data-x="fn" data-f="swPick"><span>'+p.n+'（'+p.k+'）<small>この日はシフトが入っていない</small></span><span class="tick'+(i===0?' on':'')+'">✓</span></div>').join(''):'<div class="row"><span><small>この日、シフトが入っていない人はいません</small></span></div>')+bz.map(p=>'<div class="row dis1"><span>'+p.n+'（'+p.k+'）<small>この日はシフトが入っている（'+p.a+'〜'+p.b+'）</small></span></div>').join('')+'</div>'+
   (fr.length?'<div class="row" data-x="fn" data-f="swAll" style="border:0"><span>シフトが入っていない人全員に頼む<small>オンにすると、全員に知らせて、最初に「交代できる」を押した人に決まります</small></span><i class="tgl"></i></div>':''))}
 function shLabels(){const N=(a,n)=>(a||[]).find(x=>x.n===n)||{},S=N(F,'シフト').kids,me=STAFF.find(x=>x.n===ME),m=myMonth(),wp=wishP(),dl=pDead(wp),mp=makeP();
@@ -2176,10 +2203,20 @@ Object.assign(EN2,{"自動": "Auto", "年ごとの目標": "Yearly targets", "�
 Object.assign(EN2,{"見本 誠": "Makoto Mihon", "見本 五郎": "Goro Mihon", "見本 誠（社員）": "Makoto Mihon (employee)", "見本 一郎（経営者）": "Ichiro Mihon (owner)", "見本 太郎（管理社員）": "Taro Mihon (manager)", "見本 三郎（スタッフ）": "Saburo Mihon (staff)", "見本 四郎（スタッフ）": "Shiro Mihon (staff)", "見本 次郎（スタッフ）": "Jiro Mihon (staff)", "昼から夜": "Mid", "出勤": "Clock in", "退勤": "Clock out", "休憩に入った": "Started break", "休憩を終えた": "Ended break", "休憩（分）": "Break (min)", "日にち": "Date", "直したい時刻": "Corrected time", "直す理由": "Reason for fix", "直す": "Fix", "修正して保存": "Fix and save", "元の打刻": "Original clock-in", "元の時刻は消えずに残ります（直した人と時刻も残ります）。": "The original time is kept (as is who fixed it and when).", "1か月ごと": "Monthly", "1日8時間を超えた分": "Over 8 hours a day", "CSVで出す ›": "Export CSV ›", "Excelで出す ›": "Export Excel ›", "PDFで出す ›": "Export PDF ›", "「時刻」を押すと、始まりと終わりの時刻を選べます（15分ごと）。区切り（半月ごと・1か月ごと）は、経営者・管理社員が決めます。": "Tap \"Time\" to choose start and end times (15-minute steps). The period (half-month or monthly) is set by the owner or managers.", "あなたの予定": "Your schedule", "この日はシフトが入っていない": "No shift this day", "しめきりを過ぎると、スタッフは希望を出せなくなります（経営者・管理社員は直せます）。": "After the deadline, staff can no longer submit requests (owner and managers can still edit).", "その他の理由": "Other reason", "ほかの人の給料の目安は、スタッフには出ません。直す必要があるときは「申請・交代」で打刻の修正を依頼します。": "Staff don't see other people's estimated pay. To fix a record, request a clock-in fix in \"Requests & swaps\".", "まだ希望を出していない人": "People who haven't submitted", "まとめて全員に通知": "Notify everyone at once", "オンにすると、全員に知らせて、最初に「交代できる」を押した人に決まります": "When on, everyone is notified and the first to tap \"I can swap\" takes it", "シフトが入っていない人全員に頼む": "Ask everyone without a shift", "シフトの区切り": "Shift period", "シフトは入っていません": "No shift", "シフトは経営者と管理社員が決めます（AIは使いません）。「休」以外を押すと、その日の人件費の目安が変わります。": "The owner and managers decide shifts (no AI). Changing a choice updates that day's labor estimate.", "シフトを編集（下書き）": "Edit shifts (draft)", "シフト作成と、スタッフの「希望を出す」が、この区切りになります。": "Shift making and staff requests follow this period.", "スタッフのアプリとLINEに届きます。区切りが来るたびに、同じ決まりで自動で予約されます。": "Sent to staff's app and LINE. It's scheduled automatically with the same rules for each period.", "スタッフ・12月から": "Staff · from December", "スタッフ・招待中（12月16日から）": "Staff · invited (from Dec 16)", "スタッフ・昼から夜": "Staff · afternoon–night", "スマホの電池が切れた": "Phone battery died", "パート・アルバイトの合計": "Part-time total", "下書き中：変更 1件（まだ知らせていません）": "Draft: 1 change (not yet notified)", "交代できる": "I can swap", "交代の依頼": "Swap request", "交代を依頼": "Request a swap", "交代を承認すると、2人のシフトが入れかわり、2人に知らせます。直した打刻は、元の時刻も残ります。": "Approving a swap exchanges the two shifts and notifies both. Fixed clock-ins keep the original time.", "交代を頼む相手": "Who to ask", "人を押すと、日ごとの打刻が出ます。直せるのは経営者と、許された管理社員です。今日の分は、退勤のあとに入ります。": "Tap a person to see daily clock-ins. Only the owner and permitted managers can fix them. Today's record is added after clock-out.", "今回はできない": "Not this time", "今日の出勤": "Today's shift", "今日の分は、退勤の打刻が終わってから時間と人件費が決まります。": "Today's hours and labor cost are set after clock-out.", "今月の自分の記録": "My record this month", "代わってほしいシフト": "Shift to swap", "位置が合わず押せなかった": "Couldn't clock in (location mismatch)", "体調が悪い": "Not feeling well", "依頼する": "Send request", "処理したもの": "Processed", "出勤中 4人": "4 at work", "区切り・しめきり・知らせの予約": "Period, deadline & reminders", "区切り・しめきり・知らせの予約 ›": "Period, deadline & reminders ›", "半月ごと（1日〜15日・16日〜末日）": "Half-monthly (1st–15th · 16th–end)", "受付の始まり": "Opening", "合計の時間": "Total hours", "合計（税込）": "Total (tax incl.)", "学校・試験": "School · exams", "家の用事": "Family matter", "希望のしめきり": "Request deadline", "打刻の修正": "Clock-in fix", "打刻の修正を依頼": "Request a clock-in fix", "打刻を修正": "Fix clock-in", "打刻を直してほしいとき、シフトを代わってほしいときに依頼します。経営者・管理社員が承認すると決まります。": "Request a clock-in fix or a shift swap. It's decided when the owner or a manager approves.", "承認された": "Approved", "承認されなかった": "Not approved", "承認した": "Approved", "承認する依頼": "Requests to approve", "承認しない": "Don't approve", "承認する": "Approve", "相手は了承": "The other person agreed", "押し忘れた": "Forgot to clock", "日ごと": "By day", "時給 × 時間 ＋ 深夜の割増 ＋ 交通費（社員は日割り）": "Hourly × hours + late-night premium + commute (employees pro-rated)", "時間": "Time", "月給・まだ送っていない": "Monthly · not sent yet", "直したものは下書きにたまります。最後にまとめて1回だけ全員に知らせます。": "Changes collect in the draft. Everyone is notified once at the end.", "直すと、元の打刻も残ります。本人に「打刻が直されました」と知らせます。": "Fixing keeps the original record. The person is told \"Your clock-in was fixed\".", "知らせる日（予約）": "Reminder days (scheduled)", "知らせる時刻": "Reminder time", "社員・昼から夜": "Employee · afternoon–night", "経営者・管理社員に送る": "Send to owner/managers", "経理に入っている伝票": "Receipts in Accounting", "自分が出した依頼": "My requests", "融資の資料（Excel）›": "Loan documents (Excel) ›", "融資の資料（PDF）›": "Loan documents (PDF) ›", "見本 花子 → 見本 次郎": "Hanako Mihon → Jiro Mihon", "見本 次郎さんから交代の依頼": "Swap request from Jiro Mihon", "返事 1件": "1 reply", "送る相手": "Send to", "休憩に入る": "Start break", "休憩を終える": "End break", "勤務中": "Working", "退勤する": "Clock out", "退勤ずみ 23:05": "Clocked out 23:05", "承認 2件": "2 to approve", "承認 1件": "1 to approve", "承認 0件": "None to approve", "メールで送る ›": "Send by email ›", "休憩中です。先に「休憩を終える」を押してから退勤してください": "You're on break. Tap \"End break\" first, then clock out.", "6時間を超えて働いた日は、45分以上の休憩が必要です（法律の決まり）": "If you work over 6 hours, a break of 45 minutes or more is required (by law)", "✓ シフトが入っていない人全員に頼みます": "✓ Asking everyone without a shift", "✓ 頼む人を選べるようにしました": "✓ You can choose who to ask", "✓ 承認しました（本人に知らせました）": "✓ Approved (person notified)", "✓ 承認しないにしました（本人に知らせました）": "✓ Not approved (person notified)", "✓ 送りました（経営者・管理社員が承認すると決まります）": "✓ Sent (decided when the owner or a manager approves)", "✓ 「交代できる」と返事しました（経営者・管理社員が承認すると決まります）": "✓ Replied \"I can swap\" (decided when approved)", "✓ 「今回はできない」と返事しました": "✓ Replied \"Not this time\"", "✓ 紹介のリンクをコピーしました": "✓ Referral link copied", "コピーできませんでした。長押しでコピーしてください": "Couldn't copy. Long-press to copy.", "LINEを開きます（送る相手はLINEで選びます）": "Opening LINE (choose the recipient in LINE)", "メールのアプリを開きます": "Opening your mail app", "保存をやめました": "Save cancelled", "この画面ではファイルを保存できません（ブラウザで開いてください）": "Files can't be saved here (open in a browser)", "食材費": "Food costs", "飲料費": "Drink costs", "人件費": "Labor costs", "今日はシフトが入っていません": "No shift today", "定休日です": "Closed", "今日": "Today", "今月の実績": "This month", "入っていない": "Not enrolled", "休み": "Off"});
 Object.assign(EN2,{"次郎": "Jiro", "押し忘れ（本人の依頼・承認ずみ）": "forgot to clock (own request, approved)", "交代の依頼が来ています（1件）›": "1 swap request for you ›"});
 Object.assign(EN2,{"休憩 まだ": "No break yet"});
+Object.assign(EN2,{"「シフトを編集（下書き）」から通知します。": "Notify from \"Edit shifts (draft)\".", "まだ変更はありません。": "No changes yet.", "下書きの変更": "Draft changes", "下書きをすべて削除": "Delete all drafts", "人件費の目安（明日〜31日）": "Labor estimate (tomorrow–31st)", "日を選んで、人ごとに区分を押すと下書きに入ります。まだだれにも知らせません。": "Pick a day and tap a shift for each person to add it to the draft. Nobody is notified yet.", "明日から12月31日まで": "Tomorrow to Dec 31", "直したものは下書きにたまります。最後に「まとめて全員に通知」で、変わる人にだけ1回知らせます。": "Changes collect in the draft. At the end, \"Notify everyone\" tells only the affected people, once.", "直す日": "Day to edit", "変更がありません": "No changes", "先に変更を入れてください": "Make a change first", "✓ 下書きから1件削除しました": "✓ Removed 1 item from the draft", "✓ 下書きをすべて削除しました": "✓ All drafts deleted"});
+function shEN(t){if(t==='休み')return 'Off';const m=t.match(/^(\S+)( .+)?$/);return (EN2[m[1]]||m[1])+(m[2]?m[2].replace('〜','–'):'')}
 const WDL={'日':'Sunday','月':'Monday','火':'Tuesday','水':'Wednesday','木':'Thursday','金':'Friday','土':'Saturday'};
 Object.assign(EN2,{"固定費の中身を見る（経理）›": "See fixed cost details (Accounting) ›", "経理の固定費から自動（14件）": "Auto from accounting fixed costs (14 items)"});
 Object.assign(EN2,{"店の分は本部の経費を除く": "Store figures exclude HQ costs"});
 const DYN=[
+ [/^(\d+)日（(.)） (.+)$/,(m,a,b,c)=>'Dec '+a+' ('+WD[b]+') '+(EN2[c]||c)],
+ [/^下書き：変更 (\d+)件（まだ知らせていません）$/,(m,a)=>'Draft: '+a+' change(s) (not yet notified)'],
+ [/^今：(.+)$/,(m,a)=>'Now: '+shEN(a)],
+ [/^変更：(.+) → (.+)$/,(m,a,b)=>'Change: '+shEN(a)+' → '+shEN(b)],
+ [/^(.+) → (.+)$/,(m,a,b)=>/^(休み|昼|夜|通し|昼から夜)/.test(a)?shEN(a)+' → '+shEN(b):null],
+ [/^変更(\d+)件を確定して、関係する(\d+)人に知らせました$/,(m,a,b)=>'Confirmed '+a+' change(s) and notified '+b+' people'],
+ [/^✓ 変更(\d+)件を確定して、関係する(\d+)人に知らせました$/,(m,a,b)=>'✓ Confirmed '+a+' change(s) and notified '+b+' people'],
+ [/^まとめて全員に通知（(\d+)件）$/,(m,a)=>'Notify everyone ('+a+')'],
  [/^(\d+)月(\d+)日（(.)）の打刻$/,(m,a,b,c)=>'Clock-ins on '+MO[a-1]+' '+b],
  [/^(\d+)月(\d+)日（(.)） (.+)$/,(m,a,b,c,d)=>MO[a-1]+' '+b+' ('+WD[c]+') '+(EN2[d]||d)],
  [/^(\d+)月(\d+)日・(.+)さんへ$/,(m,a,b,c)=>MO[a-1]+' '+b+' · to '+(EN2[c]||c)],
@@ -2270,7 +2307,7 @@ const PAT=[[/([−\-+]?[\d,.]+)万円/g,(m,a)=>'¥'+manEN(a)],[/([−\-+]?[\d,.]
 const JPR=/[぀-ヿ㐀-鿿]/;
 function trEN(k){let v=EN2[k];if(v!==undefined)return v;let md=k.match(/^いまのひとこと\s+·\s+(\d+)\/(\d+)$/);if(md)return 'Now · '+md[1]+'/'+md[2];let mm=k.match(/^今月 ?(\d+)件$/);if(mm)return mm[1]+' this month';v=EN2['✓ '+k];if(v!==undefined)return v.replace(/^✓ /,'');
  let m=k.match(/^✓ (.+)にしました$/);if(m){const y=EN2[m[1]]||m[1];if(!JPR.test(y))return '✓ Set to: '+y}
- for(const d of DYN){const r=k.match(d[0]);if(r)return d[1](...r)}
+ for(const d of DYN){const r=k.match(d[0]);if(r){const v=d[1](...r);if(v!=null)return v}}
  m=k.match(/^あと ?(\d+)(回|日)$/);if(m)return m[1]+(m[2]==='回'?' left':' days left');
  m=k.match(/^(.+)へ$/);if(m&&EN2[m[1]])return 'To '+EN2[m[1]];
  if(/ \/ | › /.test(k)){const ps=k.split(/( \/ | › )/);const q=ps.map(x=>{const y=x.trim();return y&&JPR.test(y)?(EN2[y]||patTr(y)):x});if(!q.some(x=>JPR.test(x)))return q.join('')}
@@ -2558,9 +2595,9 @@ Object.assign(FN,{slipMode(t){t.parentNode.querySelectorAll('span').forEach(x=>x
  regAl(){document.getElementById('rga').insertAdjacentHTML('beforeend','<label class="fld"><small>手当の名前</small><input value="資格手当"></label>'+inp('毎月の金額（円）',5000))}});
 /* 打刻の記録（勤務実績）：シフトから出し、直した分だけ上書きする。今日の分は打刻の途中 */
 const ACTFX={'見本 花子|5':{out:'23:15',fx:'押し忘れ（本人の依頼・承認ずみ）'}};
-function actOf(p,d){const x=ACTFX[p.n+'|'+d]||{},a=x.in||p.a,b=x.out||p.b,brk=x.brk!==undefined?x.brk:p.brk,min=tmin(b)-tmin(a)-brk,nt=Math.max(0,Math.min(tmin(b),24*60)-Math.max(tmin(a),22*60));
+function actOf(p,d){p=roster(2026,12,d).find(q=>q.n===p.n)||p;const x=ACTFX[p.n+'|'+d]||{},a=x.in||p.a,b=x.out||p.b,brk=x.brk!==undefined?x.brk:p.brk,min=tmin(b)-tmin(a)-brk,nt=Math.max(0,Math.min(tmin(b),24*60)-Math.max(tmin(a),22*60));
  return {d,a,b,brk,min,nt,fx:x.fx,pay:p.emp?0:Math.round(min/60*p.rate+nt/60*p.rate*.25),tr:p.emp?0:p.tr}}
-function recOf(p,upto){const L=[];for(let d=1;d<=upto;d++)if(roster(2026,12,d).includes(p))L.push(actOf(p,d));const S=k=>L.reduce((a,x)=>a+x[k],0);return {L,n:L.length,min:S('min'),pay:S('pay'),tr:S('tr')}}
+function recOf(p,upto){const L=[];for(let d=1;d<=upto;d++)if(has(roster(2026,12,d),p))L.push(actOf(p,d));const S=k=>L.reduce((a,x)=>a+x[k],0);return {L,n:L.length,min:S('min'),pay:S('pay'),tr:S('tr')}}
 function dayAct(d){let pay=0,tr=0;roster(2026,12,d).forEach(p=>{if(p.emp)return;const x=actOf(p,d);pay+=x.pay;tr+=x.tr});return {pay,tr}}
 function myMonth(){return recOf(STAFF.find(x=>x.n===ME),TODAY-1)}
 function recDays(p,edit){const R=recOf(p,TODAY-1);return '<div class="box">'+R.L.slice().reverse().map(x=>'<div class="row"><span>'+dLab(2026,12,x.d)+(x.fx?' <em class="chgm">直した</em>':'')+'<small>出勤 '+x.a+'・退勤 '+x.b+'・休憩 '+(x.brk?x.brk+'分':'なし')+(x.fx?'・'+x.fx:'')+'</small></span><span class="ed v"><b>'+hmJ(x.min)+'</b>'+(edit?'<span class="pill sm" data-x="fn" data-f="recFix" data-n="'+p.n+'" data-d="'+x.d+'">直す</span>':'')+'</span></div>').join('')+'</div>'}
@@ -2570,7 +2607,7 @@ function recBody(i){const yd=TODAY-1;if(ROLE==='s'){const me=STAFF.find(x=>x.n==
  const A=STAFF.map(p=>[p,recOf(p,yd)]),pt=A.filter(x=>!x[0].emp).reduce((a,x)=>a+x[1].pay+x[1].tr,0);
  return '<div class="dnav"><i class="dim">‹</i><div><b>2026年12月（'+yd+'日まで）</b></div><i class="dim">›</i></div><div class="box">'+A.map(([p,r])=>'<div class="row go1" data-x="fn" data-f="recPerson" data-n="'+p.n+'"><span>'+p.n+'<small>'+(p.emp?'社員':'時給 '+p.rate.toLocaleString()+'円')+'・'+r.n+'日・'+hmJ(r.min)+'</small></span><b>'+(p.emp?'月給':Y(r.pay+r.tr))+' ›</b></div>').join('')+'</div>'+
   kv([['パート・アルバイトの合計<small>給料（深夜の割増を含む）＋交通費・'+yd+'日まで</small>',Y(pt)]])+'<div class="acts"><span class="pill" data-x="fn" data-f="xShift">給与の表を出す（Excel）</span></div><div class="note">人を押すと、日ごとの打刻が出ます。直せるのは経営者と、許された管理社員です。今日の分は、退勤のあとに入ります。</div>'}
-function staffToday(){const me=STAFF.find(x=>x.n===ME),wp=wishP(),dl=pDead(wp),on=roster(2026,12,TODAY).includes(me);return card('今日のシフト',on?'<div class="cbig"><b>'+me.a+'〜'+me.b+'</b><small>'+me.sh+'・焼肉 見本店・'+todayState(me)+'</small></div>':'<div class="note">今日はシフトが入っていません</div>')+card('次のシフトの希望',kv([[wp.m+'/'+wp.a+'〜'+wp.m+'/'+wp.b+'の分',dl.m+'/'+dl.d+'まで']])+'<span class="pill" data-x="go" data-p="シフト/希望を出す">希望を出す ›</span>')}
+function staffToday(){const me=STAFF.find(x=>x.n===ME),wp=wishP(),dl=pDead(wp),on=has(roster(2026,12,TODAY),me);return card('今日のシフト',on?'<div class="cbig"><b>'+me.a+'〜'+me.b+'</b><small>'+me.sh+'・焼肉 見本店・'+todayState(me)+'</small></div>':'<div class="note">今日はシフトが入っていません</div>')+card('次のシフトの希望',kv([[wp.m+'/'+wp.a+'〜'+wp.m+'/'+wp.b+'の分',dl.m+'/'+dl.d+'まで']])+'<span class="pill" data-x="go" data-p="シフト/希望を出す">希望を出す ›</span>')}
 Object.assign(CUS,{shToday:o=>{SHO=0;return ROLE==='s'?{bd:seg(['今日','今月の自分の記録'],0,'recSw')+'<div id="rw">'+recBody(0)+'</div>',ft:''}:{bd:seg(['日ごと','今月の実績'],0,'recSw')+'<div id="rw">'+recBody(0)+'</div>',ft:''}}});
 Object.assign(FN,{
  recSw(t){const i=+t.dataset.i;t.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===t));SHO=0;document.getElementById('rw').innerHTML=recBody(i)},
