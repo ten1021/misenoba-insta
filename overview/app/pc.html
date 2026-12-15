@@ -3367,7 +3367,11 @@ FN.rpPaid=t=>{const {m}=rpCtx();let q=cnt.querySelector('#rpq');if(q)q.remove();
 FN.rpReset=t=>{const {m,n,k}=rpCtx(),{T,b}=rpState(m,n,k),ch={};T.forEach(x=>{if(!rpLk(x.p,k))ch[x.p]=b[x.p]});rpSet(ch);rpRedraw();toast(m==='p'?'役わりの形に戻しました（保存すると決まります）':'はじめの形に戻しました（保存すると決まります）',2200)};
 FN.rpQx=t=>{const q=cnt.querySelector('#rpq');if(q)q.remove()};
 FN.rpToM=t=>{const sp=cnt.querySelector('.seg [data-k="m"]');if(sp)FN.ppRole(sp);toast('管理社員にしました（保存すると月300円が増えます）',2400)};
-FN.ppSave=t=>{const {n,k}=rpCtx();const {T,b,v}=rpState('p',n,k),d={};T.forEach(x=>{if(!rpLk(x.p,k)&&v[x.p]!==b[x.p])d[x.p]=v[x.p]});PC[n]={k,d};DR={};const ch=k!==PROLE[n];PROLE[n]=k;markAccess();finish('✓ '+n+'の役わり（'+RLAB[k].replace(/（.*）/,'')+'）を保存しました'+(ch&&k==='m'?'。月300円（日割り）が増えます':''))};
+FN.ppSave=t=>{const {n,k}=rpCtx();const {T,b,v}=rpState('p',n,k),d={};T.forEach(x=>{if(!rpLk(x.p,k)&&v[x.p]!==b[x.p])d[x.p]=v[x.p]});
+ const old=PROLE[n];let lost=[];if(old==='m'&&k!=='m'){const {v:ov}=rpState('p',n,'m');lost=T.filter(x=>x.d===1&&rpKind(x.p)==='M'&&ov[x.p]).map(x=>x.n)}
+ PC[n]={k,d};DR={};const ch=k!==old;PROLE[n]=k;markAccess();
+ if(lost.length){const TD=find(AI.kids,'今やること');const lab=n+'さんの管理社員だけの丸を外した';TD.items=(TD.items||[]).filter(x=>x[0]!==lab);TD.items.unshift([lab,lost.length+'個','設定/スタッフ/スタッフ一覧','urg'])}
+ finish('✓ '+n+'の役わり（'+RLAB[k].replace(/（.*）/,'')+'）を保存しました'+(ch&&k==='m'?'。月300円（日割り）が増えます':'')+(lost.length?'。管理社員だけの丸（'+lost.slice(0,2).join('・')+(lost.length>2?' など':'')+' '+lost.length+'個）は外しました。使わせるなら管理社員（月300円）にしてください（今やることにも出します）':''))};
 function rsBody(i){if(i===0)return OWNBOX();const k=['m','e','s'][i-1];return '<div id="ppb" data-m="r" data-k="'+k+'">'+rpBox('r','',k)+'</div>'}
 /* 行き先が使えない人には、ほかの丸へ飛ぶボタン・案内を出さない */
 function canGo(p){if(RK==='o')return true;const q=p.split('/');let l=F;if(q[0]==='AI'){l=AI.kids;q.shift()}for(const nm of q){const nd=find(l,nm);if(!nd)return true;if(nd.__hide||(ROLE==='s'?!nd.staff:nd.noOwner))return false;l=nd.kids||[]}return true}
