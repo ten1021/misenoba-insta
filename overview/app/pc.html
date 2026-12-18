@@ -1122,6 +1122,12 @@ function stayDone(msg,to){msg=msg||'✓ 登録しました';mark(msg,1);const B=
 function saved(msg){stayDone(msg)}
 function mark(msg,q){if(!q)toast(msg||'✓ 登録しました');if(doneNode&&doneNode.id!=='core'&&doneNode.querySelector&&doneNode.querySelector('.ck')){if(!(ACT&&ACT.keepc))doneNode.classList.add('done');{const ch=doneNode.querySelector('.chip');if(ch&&ch.textContent.trim())ch.textContent=ACT&&(ACT.t==='pick'||ACT.keepc)?ACT.c:'済み'}
   const ck=doneNode.querySelector('.ck');ck.animate([{scale:.3,opacity:0},{scale:1.2,opacity:1,offset:.6},{scale:1,opacity:1}],{duration:600,easing:EOUT})}}
+/* 入った先を示す動き（2026-12-13 決定・12-18 つなぎ直し）：シートを閉じて丸に戻り、まん中から書類カードが入った先の丸へ吸い込まれる */
+function nodePath(nm,l,tr){l=l||F;tr=tr||[];for(const n of l){if(!n||!n.n)continue;const t=tr.concat(n.n);if(n.n===nm)return t;if(n.kids){const r=nodePath(nm,n.kids,t);if(r)return r}}return null}
+function toLevel(par,cb){const si=STACK.findIndex(n=>n&&n.n===par),here=CUR&&CUR.n===par,p=si>=0?STACK.slice(0,si+1).map(n=>n.n||'AI'):nodePath(par);const go=()=>{if(!p){cb&&cb(null);return}if(here){setTimeout(()=>cb&&cb(p),350);return}jump(p.join('/'));setTimeout(()=>cb&&cb(p),950)};const ch=document.getElementById('chat');if(ch)ch.classList.remove('on');if(SH)closeSheet(go);else go()}
+function nodeEl(name){return [...inner.querySelectorAll('.node')].find(e=>e._o&&e._o.n===name)}
+function landIn(par,name,openAfter){doneNode=null;toLevel(par,p=>{if(!p)return;flyTo(null,name);if(openAfter)setTimeout(()=>{const el=nodeEl(name);if(el)act(el._o,el)},2400)})}
+function goNode(par,name,rp,fb){doneNode=null;toLevel(par,p=>{const el=p&&nodeEl(name);if(!el){jump(fb);RETP=rp;return}const d=el.querySelector('.disc')||el;d.animate([{scale:1},{scale:1.16},{scale:1}],{duration:520,easing:EOUT});setTimeout(()=>{act(el._o,el);RETP=rp},600)})}
 function flyTo(from,name){const to=[...inner.querySelectorAll('.node')].find(n=>n._o&&n._o.n===name);if(!to||RED)return;
  const [bx,by]=pos(to),T=(ACT&&(ACT.title||ACT.n))||'書類';
  const g=document.createElement('div');g.className='ghost';g.innerHTML='<i></i><b>'+name+'へ</b><span></span><span></span>';g.style.left=G.cx+'px';g.style.top=G.cy+'px';inner.appendChild(g);
@@ -1344,7 +1350,7 @@ const FN={taxSave(){if(FN.taxApply())stayDone('✓ 消費税の率を保存し�
    setTimeout(()=>step(SB(S_SA,2)+'<div class="okb"><i>✓</i><div><b>写真5枚を、日付ごとに分けました</b><small>日報の日付をAIが読んで振り分けました。違う日はさわって直せます。</small></div></div><div class="box">'+CHK.map(c=>'<div class="row"><span><b class="dd">'+c.d+'</b><small>日報 '+c.p+'枚</small></span><b>'+c.t.toLocaleString()+'</b></div>').join('')+'</div>','<div class="go" data-x="fn" data-f="oneByOne">1日ずつ確認</div>','まとめて入れる（3日分）'),1500)},
  oneByOne(){IMP.i=0;showChk()},
  simBase(t){SIMI=+t.dataset.i;t.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===t));simCalc();const b=document.getElementById('simb');b&&b.animate([{opacity:.3},{opacity:1}],{duration:350})},
- issueWith(t){ISSB={k:t.dataset.k,n:t.dataset.n,v:t.dataset.v};const pth=t.dataset.k==='fi'?'財務/請求・見積/発行する':'総務/書類/発行する';doneNode=null;window.RPUSH&&RPUSH();const rp=STACK.map(n=>n.n||'AI').concat(ACT&&ACT.n?[ACT.n]:[]).join('/');closeSheet(()=>{jump(pth);RETP=rp})},
+ issueWith(t){ISSB={k:t.dataset.k,n:t.dataset.n,v:t.dataset.v};const pth=t.dataset.k==='fi'?'財務/請求・見積/発行する':'総務/書類/発行する';doneNode=null;window.RPUSH&&RPUSH();const rp=STACK.map(n=>n.n||'AI').concat(ACT&&ACT.n?[ACT.n]:[]).join('/');goNode(t.dataset.k==='fi'?'取引先あての書類':'人あての書類','発行する',rp,pth)},
  exSw(t){if(+t.dataset.i===1)return;const p='売上表/日報を撮る';doneNode=null;window.RPUSH&&RPUSH();const rp=STACK.map(n=>n.n||'AI').concat(ACT&&ACT.n?[ACT.n]:[]).join('/');toast('売上の写真は「日報を撮る」で入れます');closeSheet(()=>{jump(p);RETP=rp})},
  impSw(t){const i=+t.dataset.i;t.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===t));const w=document.getElementById('impw');w.innerHTML=i?impM():impD();w.animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],{duration:350,easing:EOUT});
   const g=cnt.querySelector('.sh-ft .go:not(.bk)');if(g){g.dataset.f=i?'readM':'read'}const h=cnt.querySelector('.sh-hd h3');if(h){h.textContent=i?'メニュー別の集計から':'写真・PDFから';fitT()}afterOpen()},
@@ -2465,7 +2471,7 @@ Object.assign(FN,{
   (x.st==='redo'?'<div class="warnb or"><b>書き直しを頼んでいます</b>「'+x.note+'」<small style="display:block">本人から届いたら、ここにまた「まだ見ていない」で出ます。</small></div>':x.st==='new'?'<label class="fld"><small>書き直しを頼むとき（ひとこと）</small><textarea data-k="rcn" placeholder="例：乗りかえの駅も書いてください"></textarea></label><span class="pill" data-x="fn" data-f="recvRedo" data-i="'+t.dataset.i+'">書き直しを頼む ›</span>':'<div class="okb">✓ 重要書類に入っています</div>'),
   x.st==='new'?'<div class="go" data-x="fn" data-f="recvKeep" data-i="'+t.dataset.i+'">受け取って保管する</div>':'',x.n)},
  recvRedo(t){const x=RECV[+t.dataset.i],v=((cnt.querySelector('[data-k="rcn"]')||{}).value||'').trim();if(!v){toast('何を直してほしいか、ひとこと書いてください',2600);return}x.st='redo';x.note=v;back1();rcRe();toast('✓ 本人に書き直しを頼みました（アプリとLINE）',2600)},
- recvKeep(t){const x=RECV[+t.dataset.i];x.st='done';STORE.unshift({n:x.n.replace(/\.pdf$/,''),k:x.k,t:x.t||'その他',from:'届いた書類（'+x.src+'）',fm:'原本：'+(x.src==='LINE'?'写真':'PDF・写真')});docLabels();back1();rcRe();toast('✓ 受け取って、重要書類に入れました',2400)},
+ recvKeep(t){const x=RECV[+t.dataset.i];x.st='done';STORE.unshift({n:x.n.replace(/\.pdf$/,''),k:x.k,t:x.t||'その他',from:'届いた書類（'+x.src+'）',fm:'原本：'+(x.src==='LINE'?'写真':'PDF・写真')});docLabels();rcRe();toast('✓ 受け取って、重要書類に入れました',2400);landIn('保管','重要書類')},
  storeOpen(t){const x=STORE[+t.dataset.i];step((x.u?'<div class="cam st got" style="height:150px;background-image:url('+x.u+');background-size:cover;background-position:center"></div>':docPrev(x))+card(x.n,kv([['種類',x.t||'その他'],['原本',x.fm],['入った所',x.from]]))+'<div class="acts"><span class="pill" data-x="fn" data-f="pdfMake" data-n="'+x.n+'">PDFで取り出す</span>'+(keepRule(x,1)?'':'<span class="pill" data-x="fn" data-f="storeDel" data-i="'+t.dataset.i+'">この書類を消す ›</span>')+'</div>'+(keepRule(x,1)?'<div class="note">🔒 '+keepRule(x,1)+'</div>':''),'',x.n)},
  slipMon(t){const x=SLIPST[+t.dataset.i];step('<div class="box">'+(x.list||SLN.filter(n=>slipIn(n,parseInt(x.m)))).map(n=>'<div class="row go1" data-x="fn" data-f="slipKept" data-n="'+n+'" data-m="'+x.m+'"><span>'+n+'<small>'+x.m+'・'+x.pay+(x.m==='11月分'&&(SLIPHIST[n]||[]).length>1?'・訂正版（'+SLIPHIST[n].length+'回目）':'')+'</small></span><b>'+(x.m==='11月分'?Y(slipCalc(n).net):'見る')+' ›</b></div>').join('')+'</div>','',x.m+'の給与明細')},
  slipKept(t){const n=t.dataset.n,m=t.dataset.m;if(m==='11月分'){const d=slipDoc(n),k='sk_'+n;PVS[k]=slipCanvas(d).toDataURL('image/jpeg',.85);step(card(n+' <em>'+m+'</em>','<div class="pvw" data-x="fn" data-f="pvOpen" data-k="'+k+'"><img src="'+PVS[k]+'" alt=""></div>')+((SLIPHIST[n]||[]).length?card('送った記録',kv(SLIPHIST[n].map((h,i)=>[(i+1)+'回目'+(h.fix?'（訂正版）':'')+'<small>'+h.date+'に送った</small>','手取り '+Y(h.net)]))+((SLIPHIST[n]||[]).length>1?'<div class="note">前の明細も消さずに残しています。上の絵は最新（訂正版）です。</div>':'')):'')+'<div class="acts"><span class="pill" data-x="fn" data-f="slipKeptPdf" data-n="'+n+'">PDFで取り出す</span></div>','',n+'の給与明細');return}
@@ -3424,7 +3430,7 @@ FN.slipSel=t=>{t.querySelector('.tgl').classList.toggle('on');const N=cnt.queryS
 function slipKeep(L){let x=SLIPST.find(s=>s.m==='11月分');if(!x){x={m:'11月分',pay:'12月25日払い',n:0,sent:'12月12日',list:[]};SLIPST.push(x)}L.forEach(n=>{if(!x.list.includes(n))x.list.push(n)});x.n=x.list.length;docLabels()}
 let SHOTF=null;
 FN.shotKind=t=>{t.parentNode.querySelectorAll('span').forEach(x=>x.classList.toggle('on',x===t))};
-FN.shotKeep=()=>{const n=(document.getElementById('shn')||{}).value||'書類',tp=(document.querySelector('#sht .on')||{}).textContent||'その他',dl=((document.getElementById('shd')||{}).value||'').trim().replace(/^(\d{4})-0?(\d{1,2})-0?(\d{1,2})$/,'$1年$2月$3日');STORE.unshift({n,t:tp,k:tp,from:'重要書類を撮る',fm:'原本：'+(SHOTF&&SHOTF.pdf?'PDF':'写真')+(dl?'・期限 '+dl:''),u:SHOTF&&SHOTF.u});SHOTF=null;docLabels();stayDone('✓ 書類の保管（'+tp+'）に入れました'+(dl?'。期限・更新に入れました':''),'書類の保管')};
+FN.shotKeep=()=>{const n=(document.getElementById('shn')||{}).value||'書類',tp=(document.querySelector('#sht .on')||{}).textContent||'その他',dl=((document.getElementById('shd')||{}).value||'').trim().replace(/^(\d{4})-0?(\d{1,2})-0?(\d{1,2})$/,'$1年$2月$3日');STORE.unshift({n,t:tp,k:tp,from:'重要書類を撮る',fm:'原本：'+(SHOTF&&SHOTF.pdf?'PDF':'写真')+(dl?'・期限 '+dl:''),u:SHOTF&&SHOTF.u});SHOTF=null;docLabels();toast('✓ 重要書類（'+tp+'）に入れました'+(dl?'。期限・更新にも入れました':''),2600);landIn('保管','重要書類')};
 FN.docDraft=t=>{openChat('issue','ga')};
 FN.slipPdf=t=>{const n=t.dataset.n;const d=slipGrab(n);const C=slipCanvas(d),b=pdfBytes(C.toDataURL('image/jpeg',.92)),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='給与明細_'+n+'_2026年11月.pdf';document.body.appendChild(a);a.click();a.remove();toast('✓ PDFを保存しました')};
 
@@ -3482,9 +3488,9 @@ function openChat(mode,sec,pre){CHMODE=mode||'ai';CHSEC=sec||'ga';if(CHMODE!=='i
    if(w.length){toast('✕ の所（このままでは使えない所）を直してからにしてください',2800);return}
    if(k==='dpdf'){makePdf(dDoc(d));return}
    const base=(d.sec==='fi'?'財務/請求・見積':'総務/書類');
-   if(k==='dsave'){const all=TPLS.filter(x=>x.sec===d.sec&&x.type===d.type),mx=all.reduce((a,x)=>Math.max(a,x.v),0),old=all.find(x=>x.v===mx);const nt={sec:d.sec,type:d.type,v:mx+1,date:'12月12日',items:d.items.map(x=>x.slice())};if(d.type==='給与明細')nt.slip=1;TPLS.push(nt);ASKOLD=old?{sec:d.sec,type:d.type,v:old.v,nv:nt.v}:null;docLabels();LOG.push(['ai','✓ '+d.type+'のひな形を確定して、書式原本に入れました（'+nt.v+'版目）。']);c.classList.remove('on');doneNode=null;closeSheet(()=>jump(base+'/書式原本'));return}
+   if(k==='dsave'){const all=TPLS.filter(x=>x.sec===d.sec&&x.type===d.type),mx=all.reduce((a,x)=>Math.max(a,x.v),0),old=all.find(x=>x.v===mx);const nt={sec:d.sec,type:d.type,v:mx+1,date:'12月12日',items:d.items.map(x=>x.slice())};if(d.type==='給与明細')nt.slip=1;TPLS.push(nt);ASKOLD=old?{sec:d.sec,type:d.type,v:old.v,nv:nt.v}:null;docLabels();LOG.push(['ai','✓ '+d.type+'のひな形を確定して、書式原本に入れました（'+nt.v+'版目）。']);c.classList.remove('on');landIn(d.sec==='fi'?'取引先あての書類':'人あての書類','書式原本',ASKOLD?1:0);return}
    if(k==='dsend'){const cl=CLIENTS.find(x=>x.n===d.to);ISSUED.unshift({sec:d.sec,type:d.type,no:d.no,to:d.to,kind:d.kind,date:'12月12日',how:d.kind==='人'?'アプリとLINE':'メール（'+(cl&&cl.mail||'')+'）',st:d.kind==='人'?(d.type==='雇用契約書'?'本人が記入中':'送信済み'):d.type==='請求書'?'未入金':'送信済み',c:d.kind==='人'&&d.type!=='雇用契約書'?'pos':'or',doc:d,amt:d.sec==='fi'?()=>invOf(d.f).t:null,due:d.f&&d.f.due});docLabels();
-    say('✓ '+(d.kind==='人'?d.to+'さんのアプリとLINEに':d.to+'（'+(cl&&cl.mail||'メール')+'）に')+d.type+'を送りました。控えは「発行した書類」に保管しました。'+(d.type==='雇用契約書'?'本人が確かめて名前を書いて返すと「届いた書類」に入ります。':'')+'（見本：本物のアプリでは、ここで本当に送ります）',base+'/発行した書類');return}}};
+    say('✓ '+(d.kind==='人'?d.to+'さんのアプリとLINEに':d.to+'（'+(cl&&cl.mail||'メール')+'）に')+d.type+'を送りました。控えは「発行した書類」に保管しました。'+(d.type==='雇用契約書'?'本人が確かめて名前を書いて返すと「届いた書類」に入ります。':'')+'（見本：本物のアプリでは、ここで本当に送ります）',base+'/発行した書類');setTimeout(()=>{c.classList.remove('on');landIn(d.sec==='fi'?'取引先あての書類':'人あての書類','発行した書類')},1600);return}}};
 
  x.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();chatSend()}})}
 function chatAtt(){const a=document.getElementById('cht');a.innerHTML=CATT.map((x,i)=>'<span class="chat1">'+(x.u?'<img src="'+x.u+'" alt="">':'<em>'+esc(x.n)+'</em>')+'<i data-c="rm" data-i="'+i+'">✕</i></span>').join('')}
@@ -4323,5 +4329,6 @@ DYN.unshift(
  [/^✓ オンにしました：(.+)$/,(m,a)=>'✓ Turned on: '+(EN2[a]||a)],[/^オフにしました：(.+)$/,(m,a)=>'Turned off: '+(EN2[a]||a)],
  [/^あと(\d+)人 ›$/,(m,a)=>a+' left ›']);
 </script>
+<script>DYN.unshift([/^✓ 重要書類（(.+)）に入れました(。期限・更新にも入れました)?$/,(m,a,b)=>'✓ Added to Important documents ('+(EN2[a]||a)+')'+(b?'. Also added to Deadlines & renewals':'')]);</script>
 </body>
 </html>
