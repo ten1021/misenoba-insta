@@ -4219,8 +4219,6 @@ const _ma=markAccess;markAccess=function(){const _rk=RK;if(RK==='b')RK='m';const
  {const V=new Set(['AI/今やること','AI/機能を探す']);const w=l=>l.forEach(n=>{if(n.__hide||n.__mh)return;if(n.kids)w(n.kids);else if(n.__tgt)V.add(n.__tgt);else if(typeof n.p==='string'&&n.p.startsWith('L:'))V.add(n.p.slice(2))});w(TOPS);w(SETK);window.BVIS=V}
  if(RK==='b'){const BC=['売上・経費','損益・資金繰り',null,'勤務・連絡','出力・言葉'];TOPS.concat([SET]).forEach((t,i)=>{if(BC[i]===null)return;if(t.__b0===undefined)t.__b0=t.co;t.co=BC[i]})}else TOPS.concat([SET]).forEach(t=>{if(t.__b0!==undefined){if(t!==TOPS[1]&&t!==SET)t.co=t.__b0;delete t.__b0}})
  return r};
-new MutationObserver(()=>{const sh=document.getElementById('sheet');if(!sh||!cnt)return;const t=sh.innerText.slice(0,60);
- if(t.includes('今やること')&&!cnt.querySelector('[data-p="AI/お知らせ"]'))cnt.insertAdjacentHTML('beforeend','<span class="pill" data-x="go" data-p="AI/お知らせ">お知らせ（天気・行事・お店からの連絡）を見る ›</span>')}).observe(document.getElementById('sheet'),{childList:true,subtree:true});
 /* スタッフ：ホームでは まん中の丸を押しても何もしない（中の丸にいる時は「もどる」として働く） */
 {const cr=document.getElementById('core');['click','pointerdown','pointerup'].forEach(ev=>cr.addEventListener(ev,e=>{if((RK==='s'||RK==='e')&&ph.classList.contains('root')){e.stopImmediatePropagation();e.preventDefault()}},true))}
 RPT=null;NOOVR=1;['m','b','e','s'].forEach(k=>{RK=k;markAccess();RPT=null;BV[k]=nVis()});NOOVR=0;RK='o';RPT=null;markAccess();root(false);
