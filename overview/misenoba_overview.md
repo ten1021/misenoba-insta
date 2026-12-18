@@ -19,7 +19,7 @@
 - 管理社員・経理・事務は1人 月300円（日割り）。社員とスタッフは何人でも無料。
 - はじめの1か月は無料（モニター店は3か月）。支払いはカードだけ。紹介すると、紹介した店も相手も1か月無料。
 
-## 画面の一覧（61画面）
+## 画面の一覧（61画面＋自動でやること）
 
 ### まん中のAI（やることの知らせ・分析と作戦・機能を探す）
 - 今やること：今やることを、急ぎ→期限の近い順に。終わったものは消える（画面写真：https://raw.githubusercontent.com/ten1021/misenoba-insta/main/overview/shots/v000_w.jpg ）
@@ -88,6 +88,7 @@
 - 労働時間：週の上限・変形労働時間制・割増の率（画面写真：https://raw.githubusercontent.com/ten1021/misenoba-insta/main/overview/shots/v053_w.jpg ）
 - スマレジ：スマレジとつないで、売上を自動で取り込む（画面写真：https://raw.githubusercontent.com/ten1021/misenoba-insta/main/overview/shots/v054_w.jpg ）
 - Square：Squareとつないで、売上を自動で取り込む（画面写真：https://raw.githubusercontent.com/ten1021/misenoba-insta/main/overview/shots/v055_w.jpg ）
+- 自動でやること：AIが決まった時刻や伝票が届いたときに事務を進める8つのしごと（売上の取り込み・急な変化・毎朝の分析・伝票の読み取り・支払い期限・打刻漏れ・シフト不足・会計ソフトへの送信）をオン・オフ。今日の記録で「結果・きっかけ・使ったデータ・判断の理由」が見られる。AIが決めない物（読めない税率・打刻の時刻・お金が動くこと・外に送ること）は「今やること」の「AIの確かめ待ち」に出て、人が押すまで進まない（画面写真はまだ）
 - AIに見せる範囲：AIに見せてよい物を7つから選ぶ（画面写真：https://raw.githubusercontent.com/ten1021/misenoba-insta/main/overview/shots/v056_w.jpg ）
 - データ出力：データをまとめて書き出す（確かめてから）（画面写真：https://raw.githubusercontent.com/ten1021/misenoba-insta/main/overview/shots/v057_w.jpg ）
 - AI初期設定：メニュー表・シフト表・名刺を撮ると、AIが読んで設定する（画面写真：https://raw.githubusercontent.com/ten1021/misenoba-insta/main/overview/shots/v058_w.jpg ）
