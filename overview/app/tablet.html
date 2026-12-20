@@ -1113,7 +1113,7 @@ function openSheet(from,hd,bd,ft){
   el.animate([{scale:1},{scale:1.12}],{duration:420,easing:EOUT,fill:'forwards'});
   bub.animate([{scale:S,opacity:0},{scale:S*1.1,opacity:1,offset:.12},{scale:1,opacity:1}],{duration:880,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});
   skin.animate([{opacity:0},{opacity:1}],{duration:450,delay:560,easing:'ease',fill:'forwards'});
-  [...cnt.querySelectorAll('.sh-hd,.sh-bd>*,.sh-ft')].slice(0,7).forEach((s,i)=>s.animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:650,delay:560+i*55,easing:EOUT,fill:'backwards'}));
+  [...cnt.querySelectorAll('.sh-hd,.sh-bd>*,.sh-ft')].forEach((s,i)=>s.animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:650,delay:560+Math.min(i,7)*55,easing:EOUT,fill:'backwards'}));
   setTimeout(afterOpen,650);
 }
 function fitT(){cnt.querySelectorAll('.sh-hd h3').forEach(h=>{let f=27;h.style.fontSize=f+'px';while(h.scrollWidth>h.clientWidth+1&&f>16){f--;h.style.fontSize=f+'px'}})}
