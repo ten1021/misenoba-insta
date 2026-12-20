@@ -4312,7 +4312,7 @@ const _ma=markAccess;markAccess=function(){const _rk=RK;if(RK==='b')RK='m';const
  walk(TOPS);walk(SETK);walk(AIK);
  {const own=TOPS[1].kids.find(k=>k.__own);if(own)own.__hide=RK==='o'?0:1;
   if(RK==='o'){const ON=['会社の情報','店舗を追加','給料日','売上の設定','料金とカード','解約する'];SETK.forEach(g=>{if(g.kids&&!g.__own)g.kids.forEach(k=>{if(ON.includes(k.n))k.__hide=1})})}
-  if(RK==='b'){const OK=['売上表/売上を見る','売上表/現金の過不足','経理/支出の一覧','経理/固定費','経理/月の損益','財務/資金繰り/資金繰り表','財務/資金繰り/入出金の予定','シフト/勤務実績','シフト/有給休暇','総務/スタッフ連絡','設定/スタッフ/スタッフ一覧','設定/AI・データ/データ出力','設定/自分の設定/言葉'];
+  if(RK==='b'){const OK=['売上表/売上を見る','売上表/現金の過不足','経理/支出の一覧','経理/固定費','経理/月の損益','財務/資金繰り/資金繰り表','財務/資金繰り/入出金の予定','シフト/勤務実績','シフト/有給休暇','総務/スタッフ連絡','設定/スタッフ/スタッフ一覧','設定/AI・データ/データ出力','設定/AI・データ/自動でやること','設定/自分の設定/言葉'];
    const hb=(l,all)=>l.forEach(n=>{if(n.kids){hb(n.kids,all);if(n.__par||n.__top)n.__hide=n.kids.some(k=>!k.__hide)?0:1}else if(n.__tgt&&!all&&!OK.includes(n.__tgt))n.__hide=1});
    TOPS.forEach(t=>hb(t.kids,t===TOPS[2]));hb(SETK,false)}
   nApply();
