@@ -838,16 +838,16 @@ html.sdrag,html.sdrag *{cursor:col-resize!important;user-select:none!important}
 
 <style id="sendfx">
 .sfx{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden;background:rgba(6,11,24,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.sfx-paper{position:absolute;background:#fff center/cover no-repeat;box-shadow:0 18px 50px -10px rgba(0,0,0,.6)}
+.sfx-paper{position:absolute;background:#fff center/cover no-repeat;background-image:repeating-linear-gradient(180deg,transparent 0 14px,#D8DEEA 14px 16px);box-shadow:0 18px 50px -10px rgba(0,0,0,.6)}
 .sfx-plane{position:absolute;width:84px;height:84px;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 14px rgba(76,141,255,.6))}
 .sfx-plane svg{width:100%;height:100%;fill:#EAF2FF;stroke:#4C8DFF;stroke-width:1.4;stroke-linejoin:round}
 .sfx-trail{position:absolute;width:10px;height:10px;border-radius:50%;background:#7FD8FF}
-.sfx-ok{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 34px;border-radius:28px;background:#0C1830;border:1px solid rgba(46,204,143,.45);box-shadow:0 20px 60px -10px rgba(0,0,0,.7);color:#fff;min-width:220px}
+.sfx-ok{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(320px,84%);box-sizing:border-box;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 34px;border-radius:28px;background:#0C1830;border:1px solid rgba(46,204,143,.45);box-shadow:0 20px 60px -10px rgba(0,0,0,.7);color:#fff;min-width:220px}
 .sfx-c svg{width:92px;height:92px}
 .sfx-c circle{fill:none;stroke:#2ECC8F;stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:sfxc .5s ease-out forwards}
 .sfx-c path{fill:none;stroke:#2ECC8F;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:sfxc .35s .35s ease-out forwards}
 @keyframes sfxc{to{stroke-dashoffset:0}}
-.sfx-ok b{font-size:28px;letter-spacing:.04em}
+.sfx-ok b{white-space:nowrap;font-size:28px;letter-spacing:.04em}
 .sfx-ok small{font-size:16px;opacity:.85}
 .sfx-w{display:flex;gap:8px;margin-top:6px}
 .sfx-w span{white-space:nowrap;padding:7px 16px;border-radius:999px;background:rgba(46,204,143,.16);color:#2ECC8F;font-weight:800;font-size:15px}
@@ -1149,6 +1149,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#fhm'))goHome()});
 cnt.addEventListener('input',e=>{if(e.target.closest('.tn')){TANA[TK][+e.target.dataset.i][2]=+e.target.value||0;tanaCalc()}if(cnt.querySelector('#mis'))chkCalc();if(cnt.querySelector('#dif'))cashCalc()});
 let RETP=null;
 function finish(msg,to){RETP=null;
+  if(isSendMsg(msg)){if(!SH){burst(doneNode);mark(msg,1);sendFxAny(msg);return}sendFxAny(msg);stayDone(msg,to);return}
   if(!SH){burst(doneNode);mark(msg);return}
   const o=document.createElement('div');o.className='okv';o.innerHTML='<div><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" stroke-dasharray="302" stroke-dashoffset="302"/><path d="M34 57l14 14 28-30" stroke-dasharray="70" stroke-dashoffset="70"/></svg><span>'+(msg||'✓ 登録しました').replace('✓ ','')+'</span></div>';
   cnt.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'});sh.appendChild(o);
@@ -1160,7 +1161,7 @@ function finish(msg,to){RETP=null;
 
 /* 保存・登録・追加・修正は、閉じずにその画面に止まる。送る・承認・発注・削除などは「済んだ」画面を出して止まる */
 function hm(){const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
-function stayDone(msg,to){msg=msg||'✓ 登録しました';mark(msg,1);const B=cnt.querySelector('.sh-bd');if(!B)return;
+function stayDone(msg,to){msg=msg||'✓ 登録しました';if(isSendMsg(msg)&&!SFXON)sendFxAny(msg);mark(msg,1);const B=cnt.querySelector('.sh-bd');if(!B)return;
  const g0=cnt.querySelector('.sh-ft .go:not(.bk)'),gl=g0?g0.textContent:'';const save=gl?/保存|登録|追加|修正|直す|変更|更新|記録|決める|入力/.test(gl)&&!/送|確定|承認|発注|削除|解約|配信/.test(gl):/保存|登録|追加|修正|直し|変更|更新|記録|設定|決め|入力/.test(msg);
  const go=to?'<span class="pill" data-x="go" data-p="'+to+'">'+to.split('/').pop().replace('書類の保管','重要書類')+'を見る ›</span>':'';
  if(save){let b=B.querySelector('.savedb');if(!b){B.insertAdjacentHTML('afterbegin','<div class="savedb"></div>');b=B.querySelector('.savedb')}
@@ -1196,7 +1197,7 @@ function burst(nd){if(!nd||RED)return;const r=nd.querySelector('.disc').getBound
   const s=parseFloat(getComputedStyle(inner).transform.split(',')[3])||1;
   w.style.left=(r.left+r.width/2-pr.left)/s+'px';w.style.top=(r.top+r.height/2-pr.top)/s+'px';w.style.width=w.style.height=r.width/s+'px';w.style.margin=(-r.width/s/2)+'px 0 0 '+(-r.width/s/2)+'px';w.style.borderColor='#2ECC8F';
   inner.appendChild(w);w.animate([{scale:1,opacity:.9},{scale:2.2,opacity:0}],{duration:900,easing:EOUT,fill:'forwards'}).onfinish=()=>w.remove()}
-let TOT=0;function toast(m,ms){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(TOT);TOT=setTimeout(()=>t.classList.remove('on'),ms||1800)}
+let TOT=0;function toast(m,ms){if(isSendMsg(m)&&!toast.raw){sendFxAny(m);return}const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(TOT);TOT=setTimeout(()=>t.classList.remove('on'),ms||1800)}
 function num(s){const m=String(s).replace(/,/g,'').match(/^([+＋−-]?)([\d.]+)(.*)$/);return m&&!/[.]/.test(m[2])&&+m[2]>=100?m:null}
 function act(o,node,nodone){__JG++;if(ROLE==='s'&&o.s)o=Object.assign({},o,o.s,{s:null});doneNode=nodone?null:node;ACT=o;const T=o.title||o.n,ey=(P()||'AI'),hd=HD(o.i,ey,T);
  if(o.out){const ck=STACK[STACK.length-1];if(CLK.st==='brk'){doneNode=null;toast('休憩中です。先に「休憩を終える」を押してから退勤してください',3000);return}const ex='';CLK.st='out';CLK.out='23:05';const w=tmin(CLK.out)-tmin(CLK.in)-CLK.brk;
@@ -3568,7 +3569,7 @@ function openChat(mode,sec,pre){CHMODE=mode||'ai';CHSEC=sec||'ga';if(CHMODE==='t
  x.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();chatSend()}})}
 
 /* 送ったときの動き：書面が紙飛行機になって飛び、「送りました」の印が出る。そのあと保管の動き（landIn） */
-function sendFx(c,cd,toName,ways,done){const W=c.querySelector('.chw')||c,R=W.getBoundingClientRect(),img=cd&&cd.querySelector('.pvw img');
+function sendFx(c,cd,toName,ways,done,sub,ttl){const W=(c.id==='chat'&&c.querySelector('.chw'))||c,R=W.getBoundingClientRect(),img=cd&&cd.querySelector('.pvw img');
  const box=document.createElement('div');box.className='sfx';W.appendChild(box);
  const r0=img?img.getBoundingClientRect():{left:R.left+R.width*.2,top:R.top+R.height*.3,width:R.width*.6,height:R.width*.4};
  const p=document.createElement('div');p.className='sfx-paper';if(img)p.style.backgroundImage='url('+img.src+')';
@@ -3580,10 +3581,16 @@ function sendFx(c,cd,toName,ways,done){const W=c.querySelector('.chw')||c,R=W.ge
   const tx=R.width*.62,ty=-R.height*.55,K=[];for(let k=0;k<=16;k++){const t=k/16,e=t*t*(3-2*t),arc=Math.sin(Math.PI*e)*-R.width*.18;K.push({transform:'translate(calc(-50% + '+(tx*e+arc*.3).toFixed(1)+'px),calc(-50% + '+(ty*e*e+arc*.15).toFixed(1)+'px)) rotate('+(-8+18*e).toFixed(1)+'deg) scale('+(1.15-.55*e).toFixed(3)+')',opacity:t>.85?1-(t-.85)/.15:1,offset:t})}
   pl.animate(K,{duration:900,easing:'linear',fill:'forwards'}).onfinish=()=>pl.remove();
   for(let i=0;i<5;i++){const d=document.createElement('i');d.className='sfx-trail';Object.assign(d.style,{left:cx+'px',top:cy+'px'});box.appendChild(d);const e=(i+1)/7;d.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:0},{transform:'translate(calc(-50% + '+(tx*e*.9)+'px),calc(-50% + '+(ty*e*e*.9)+'px)) scale(.4)',opacity:.7,offset:.4},{transform:'translate(calc(-50% + '+(tx*e)+'px),calc(-50% + '+(ty*e*e)+'px)) scale(.1)',opacity:0}],{duration:900,delay:60+i*70,easing:'ease-out',fill:'forwards'}).onfinish=()=>d.remove()}
-  setTimeout(()=>{const ok=document.createElement('div');ok.className='sfx-ok';ok.innerHTML='<div class="sfx-c"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><b>送りました</b><small>'+esc(toName)+'へ</small><div class="sfx-w">'+ways.map(x=>'<span>'+x+' ✓</span>').join('')+'</div>';box.appendChild(ok);
+  setTimeout(()=>{const ok=document.createElement('div');ok.className='sfx-ok';ok.innerHTML='<div class="sfx-c"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><b>'+(ttl||'送りました')+'</b><small>'+esc(sub||toName+'へ')+'</small>'+(ways.length?'<div class="sfx-w">'+ways.map(x=>'<span>'+x+' ✓</span>').join('')+'</div>':'');box.appendChild(ok);
    ok.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.7)'},{opacity:1,transform:'translate(-50%,-50%) scale(1.04)',offset:.6},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1.2)',fill:'forwards'});
    ok.querySelectorAll('.sfx-w span').forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:300,delay:350+i*220,fill:'both'}));
    setTimeout(()=>{box.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}).onfinish=()=>{box.remove();done&&done()}},1700)},700)}}
+
+/* 送る・送り直す・知らせる（だれかに届く操作）は、どの画面でも同じ「送った」動きにする */
+function isSendMsg(m){m=String(m||'');return /(送りました|送り直しました|知らせました)(?!）)/.test(m)}
+let SFXON=0;
+function sendFxAny(msg,done){const m=String(msg||'').replace(/^✓\s*/,'');let sub=m.split('。')[0];if(LANG==='en'){const e=trEN(String(msg))||trEN(m)||trEN(sub);if(e&&!JPR.test(e))sub=e.replace(/^✓\s*/,'').split(/\. /)[0]}const ttl=/送り直しました/.test(m)?'送り直しました':/知らせました/.test(m)&&!/送りました/.test(m)?'知らせました':'送りました',ways=[];if(/アプリ/.test(m))ways.push('アプリ');if(/LINE/.test(m))ways.push('LINE');if(/メール/.test(m))ways.push('メール');
+ if(SFXON){done&&done();return}SFXON=1;sendFx(ph,null,'',ways,()=>{SFXON=0;done&&done()},sub,ttl)}
 function chatAtt(){const a=document.getElementById('cht');a.innerHTML=CATT.map((x,i)=>'<span class="chat1">'+(x.u?'<img src="'+x.u+'" alt="">':'<em>'+esc(x.n)+'</em>')+'<i data-c="rm" data-i="'+i+'">✕</i></span>').join('')}
 let CREC=null;
 function chatMic(t){const x=document.getElementById('chx');if(t.classList.contains('rec')){t.classList.remove('rec');x.placeholder='AIに相談する';if(CREC){try{CREC.stop()}catch(_){}CREC=null}else{x.value=(x.value?x.value+' ':'')+'来月の仕入れを減らすには？';x.dispatchEvent(new Event('input'))}return}
@@ -4458,7 +4465,8 @@ FN.chgOpen=t=>{const x=CHG[+t.dataset.i];step(card('変更の記録',kv([['種�
 </script>
 <script>Object.assign(EN2,{"変更の記録": "Change log", "経営者だけ": "Owner only", "すべて": "All", "給料": "Pay", "打刻": "Clock-in", "口座": "Bank account", "権限": "Permissions", "書類を消す": "Deleted documents", "種類": "Type", "何を": "What", "前": "Before", "後": "After", "だれが": "Who", "いつ": "When", "給料・打刻・口座・権限の変更と、書類を消したことを、だれが・いつ・何を・前 → 後で残します。この記録は、だれも消すことも直すこともできません。口座番号は下4桁だけ残します。見られるのは経営者だけです。": "Changes to pay, clock-ins, bank accounts and permissions, and deleted documents, are kept as who, when, what and before → after. Nobody can delete or edit this log. Only the last 4 digits of account numbers are kept. Only the owner can see it.", "この記録は消せません。直すときは、もう一度変更すると、新しい記録が足されます。": "This record can't be deleted. To correct something, change it again and a new record is added.", "この種類の記録はまだありません。": "No records of this type yet.", "見本 一郎（経営者）": "Ichiro Mihon (Owner)", "見本 太郎（管理社員）": "Taro Mihon (Manager)", "見本 恵（経理・事務）": "Megumi Mihon (Office)", "見本 花子の時給": "Hanako Mihon's hourly wage", "見本 三郎・12月11日の退勤": "Saburo Mihon · clock-out Dec 11", "見本 誠の振込先": "Makoto Mihon's bank account", "見本 太郎（管理社員）の「確定した数字を修正」": "Taro Mihon (Manager): \"Edit confirmed figures\"", "見積書 0007（見本商事 株式会社）": "Quote 0007 (Mihon Trading Co.)", "見本 三郎の交通費": "Saburo Mihon's travel allowance", "なし": "None", "22:04（本人の申請を承認）": "22:04 (their request approved)", "オフ": "Off", "オン": "On", "あり": "Exists", "消した": "Deleted", "月5,000円": "¥5,000/month", "月6,000円": "¥6,000/month", "1,100円": "¥1,100", "1,150円": "¥1,150", "見本銀行 ****1234": "Mihon Bank ****1234", "見本銀行 ****5678": "Mihon Bank ****5678"});
 DYN.unshift([/^✓ (法律・インボイスで要る項目がそろっています|登録番号・消費税・合計を確かめました|名前・入社日・仕事の中身を確かめました|名前・会社の決まりを入れました)$/,(m,a)=>'✓ '+EN2[a]],[/^(.+)のひな形の案です。直したい所は、下の欄に書いてください。$/,(m,a)=>DTW[a]?'Here is a draft '+DTW[a]+' template. Write any changes in the box below.':null],[/^(.+?)(さん)?あての(.+)を作りました。中身を確かめてください。$/,(m,a,s2,b)=>DTW[b]?'Made the '+DTW[b]+' for '+tw(a)+'. Please check it.':null],[/^(直し|変え)ました（(\d+)版目）。$/,(m,a,v)=>(a==='直し'?'Fixed':'Changed')+' (version '+v+').']);Object.assign(EN2,{"ごめんなさい、その変え方は見本では読み取れませんでした。たとえば次のように書いてください。":"Sorry, this sample could not read that change. Try writing like this:","ごめんなさい、その直し方は見本では読み取れませんでした。たとえば次のように書いてください。":"Sorry, this sample could not read that fix. Try writing like this:","・試用期間の項目を消して":"・Remove the trial period item","・制服の貸し出しの項目を追加して":"・Add an item for lending uniforms","・賃金を働く時間の前に":"・Put wages before working hours","（本物のアプリでは、AIが文を読んで変えます）":"(In the real app, AI reads your sentence and changes it.)","（本物のアプリでは、AIが文を読んで直します）":"(In the real app, AI reads your sentence and fixes it.)","・試用期間を3か月にして":"・Make the trial period 3 months","・夜の時給を1,250円に":"・Night hourly wage to ¥1,250","・交通費を500円に":"・Commute allowance to ¥500","・働く場所を駅前店に":"・Workplace to Ekimae store","・辞めるときは14日前に":"・Give notice 14 days before leaving","・品目を追加 飲み放題 1500円×30名 10%":"・Add item: all-you-can-drink ¥1500 × 30 people 10%","・コースを35名に":"・Course to 35 people","・支払い期限を1月20日に":"・Payment due Jan 20","・宛名を見本会館に":"・Addressee to Mihon Hall","・角印なし":"・No company seal"});
-Object.assign(EN2,{"送りました":"Sent","アプリ ✓":"App ✓","LINE ✓":"LINE ✓","メール ✓":"Email ✓"});DYN.unshift([/^(.+?)(さん)?へ$/,(m,a)=>'to '+tw(a)]);
+DYN.unshift([/^✓ (.+?)(さん)?に送り直しました（(.+)）$/,(m,a,b,h)=>'✓ Sent again to '+tw(a)+' ('+(/アプリとLINE/.test(h)?'app and LINE':/メール/.test(h)?'email':tw(h))+')'],[/^✓ (.+?)(さん)?に(.+)を送りました（(.+)）$/,(m,a,b,t,h)=>DTW[t]?'✓ Sent the '+DTW[t]+' to '+tw(a)+' ('+(/アプリとLINE/.test(h)?'app and LINE':/メール/.test(h)?'email':tw(h))+')':null],[/^✓ (\d+)人に確定して送りました(（うち訂正版 (\d+)人）)?。給与明細の保管に入れました$/,(m,n,x,f)=>'✓ Confirmed and sent to '+n+(f?' ('+f+' corrected)':'')+'. Stored in payslip archive']);
+Object.assign(EN2,{"送りました":"Sent","送り直しました":"Sent again","知らせました":"Notified","アプリ ✓":"App ✓","LINE ✓":"LINE ✓","メール ✓":"Email ✓"});DYN.unshift([/^(.+?)(さん)?へ$/,(m,a)=>'to '+tw(a)]);
 Object.assign(EN2,{"どの書類を発行しますか？":"Which document do you want to issue?"});
 Object.assign(EN2,{"どの書類のひな形を作りますか？下から選んでください。":"Which template do you want to make? Choose below.","どの書類を、だれに出しますか？下から選んでください。":"Which document, to whom? Choose below.","押すと大きく見られます":"Tap to enlarge","入れた情報":"Information filled in","ひな形の項目（どこから入るか）":"Template items (where each comes from)","法律・インボイスで要る項目がそろっています":"All items required by law and invoice rules are included","登録番号・消費税・合計を確かめました":"Checked registration number, tax and total","名前・入社日・仕事の中身を確かめました":"Checked name, start date and job","名前・会社の決まりを入れました":"Name and company rules filled in","署名など「本人が書く」所は、受け取ったあとに本人が書きます":"Parts like the signature are written by the person after receiving","入れる ›":"Fill in ›","① 書面を見て、確かめました":"① I viewed and checked the document","✓ 書面を確かめました":"✓ Document checked","② 確定して書式原本へ":"② Confirm to master templates","② 本人に送る（アプリとLINE）":"② Send to the person (app and LINE)","② 送る（メール）":"② Send (email)","PDFで保存":"Save as PDF","くわしく":"Details"});
 DYN.unshift([/^あと (\d+) つ入れてください$/,(m,n)=>n+' more to fill in'],[/^✓ 最低賃金（(.+) ([\d,]+)円）・休憩・試用期間を確かめました$/,(m,p,y)=>'✓ Checked minimum wage ('+(EN2[p]||p)+' ¥'+y+'), breaks and trial period'],[/^最低賃金（(.+) ([\d,]+)円）・休憩・試用期間を確かめました$/,(m,p,y)=>'Checked minimum wage ('+(EN2[p]||p)+' ¥'+y+'), breaks and trial period'],[/^直したいことは、下の欄に書きます（例：(.+)）。法律の判断がいる所は社労士・税理士に確かめてください。$/,(m,a)=>{const x=trEN(a);return 'Write changes in the box below'+(x&&!JPR.test(x)?' (e.g., '+x+')':'')+'. Check legal points with a labor or tax advisor.'}],[/^(.+)（(\d+)版目）$/,(m,a,v)=>{const x=trEN(a);return x&&!JPR.test(x)?x+' (version '+v+')':null}],[/^(.+)のひな形$/,(m,a)=>DTW[a]?twc(a)+' template':null]);
