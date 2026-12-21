@@ -4176,6 +4176,7 @@ const TK0=AI.kids.find(n=>n.n==='今やること');const STODO=Object.assign({},
 const old=F.filter(t=>t!==SET);old.forEach(t=>t.__mh=1);const STODO2=Object.assign({},TK0,{staff:1,__stodo2:1});SETK.unshift(STODO2);SET.kids.push(...SETK);const JIT={n:'実務',i:'team',co:'店舗・バックオフィス・スタッフ',c:'店舗・バックオフィス・スタッフ',t:'jump',p:'JIT:',staff:0,__new:1,__jit:1};
 const AIS=Object.assign(G('初期設定','設定/AI・データ/AI初期設定','登録・役割',[L('初期登録','設定/AI・データ/AI初期設定','撮るだけ'),L('役割','設定/スタッフ/役割','使える丸')]),{i:'wnd',co:'登録・役割',staff:0,__top:1,__ais:1});window.AIS=AIS;
 F.splice(0,F.length,...old,STODO,...TOPS,SET,JIT,AIS);
+const MSR=Object.assign(L('役割','設定/スタッフ/役割','使える丸'),{__ms:1}),MSI=Object.assign(L('初期登録','設定/AI・データ/AI初期設定','撮るだけ'),{__ms:1});SETK.splice(1,0,MSR,MSI);{const i=SET.kids.indexOf(SETK[0]);SET.kids.splice(i+1,0,MSR,MSI)}window.MSR=MSR;window.MSI=MSI;
 AI.kids.forEach(n=>{if(n.n!=='今やること')n.__mh=1});const tk=AI.kids.find(n=>n.n==='今やること');AI.kids.splice(0,AI.kids.length,...AI.kids.filter(n=>n.__mh),tk,...AIK);
 const R=()=>(RK==='o'||RK==='m'||RK==='b')?'o':'s';
 const cu=p=>{const q=p.split('/');let l=F;if(q[0]==='AI'){l=AI.kids;q.shift()}for(const nm of q){const nd=find(l,nm);if(!nd)return true;if(nd.__hide||(R()==='s'?!nd.staff:nd.noOwner))return false;l=nd.kids||[]}return true};
@@ -4350,7 +4351,7 @@ const nName=n=>n===TOPS[1]?'経営・目標と損益':(n.__orig&&n.__orig.n)||(n
 function nItems(){const out=[];const ST=TOPS[3];
  const w=(l,b,d,top)=>l.forEach(n=>{const nm=nName(n),p=b+'/'+nm;out.push({p,n:nm,d,top,kids:!!nKids(n).length,s0:1,def:true,mh:false,nd:n});if(nKids(n).length)w(nKids(n),p,d+1,top)});
  [TOPS[0],TOPS[1],TOPS[2],ST,SET].forEach(t=>{const lb=TOPLB(t),p='N:'+lb;out.push({p,n:lb,d:0,top:lb,kids:true,s0:1,def:true,mh:false,nd:t});
-  const ks=t===SET?SETK.filter(k=>!k.__stodo2):nKids(t);if(t===ST&&!ks.includes(CKN))ks.unshift(CKN);w(ks,p,1,lb)});
+  const ks=t===SET?SETK.filter(k=>!k.__stodo2&&!k.__ms):nKids(t);if(t===ST&&!ks.includes(CKN))ks.unshift(CKN);w(ks,p,1,lb)});
  {const A=window.AIS;out.push({p:'N:初期設定',n:'初期設定',d:0,top:'初期設定',kids:true,s0:1,def:true,mh:false,nd:A});A.kids.forEach(k=>out.push({p:'N:初期設定/'+k.n,n:k.n,d:1,top:'初期設定',kids:false,s0:1,def:true,mh:false,nd:k}))}
  out.push({p:'N:AI',n:'まん中のAI',d:0,top:'AI',kids:true,s0:1,def:true,mh:false,ai:1});
  [TK0,...AIK.filter(n=>!n.__cam)].forEach(n=>out.push({p:'N:AI/'+n.n,n:n.n,d:1,top:'AI',kids:false,s0:1,def:true,mh:false,ai:1,nd:n}));return out}
@@ -4359,7 +4360,7 @@ function nKind(n){if(!n)return 'ALL';if(n===CKN||n===TK0||n.__find)return 'ALL';
  const ks=nKids(n).map(nKind);if(ks.includes('ALL'))return 'ALL';if(ks.length&&ks.every(x=>x==='O'))return 'O';if(ks.length&&ks.every(x=>x==='O'||x==='M'))return 'M';return ''}
 const _rpTree=rpTree;rpTree=function(){if(RPT)return RPT;const T=_rpTree();T.forEach(x=>x.mh=true);nItems().forEach(x=>{T.push(x);T.idx[x.p]=x});return T};
 const _rpKind=rpKind;rpKind=function(p){if(typeof p==='string'&&p.startsWith('N:')){if(p==='N:AI')return 'ALL';const x=rpTree().idx[p];return nKind(x&&x.nd)}return _rpKind(p)};
-const _rpDef=rpDef;rpDef=function(x,k){if(x.p&&x.p.startsWith('N:')){if(x.p==='N:AI')return 1;return BV[k]&&BV[k].has(x.p)?1:0}return _rpDef(x,k)};
+const _rpDef=rpDef;rpDef=function(x,k){if(x.p&&x.p.startsWith('N:')){if(x.p==='N:AI')return 1;if(x.p.startsWith('N:初期設定'))return k==='o'||(k==='m'&&x.p!=='N:初期設定/初期登録')?1:0;return BV[k]&&BV[k].has(x.p)?1:0}return _rpDef(x,k)};
 function nVis(){const V=new Set(['N:AI']);const vis=n=>n&&!n.__hide&&!n.__mh;
  nItems().forEach(x=>{if(!x.nd)return;const a=x.p.split('/');let ok=true;for(let i=1;i<=a.length;i++){const y=rpTree().idx[a.slice(0,i).join('/')];if(y&&y.nd&&!vis(y.nd)&&!(y.nd===CKN&&F.includes(CKN)&&!CKN.__hide)){ok=false;break}}if(y0(x))ok=true;if(ok)V.add(x.p)});return V;
  function y0(x){return x.nd===CKN&&!CKN.__hide}}
@@ -4388,7 +4389,9 @@ const _ma=markAccess;markAccess=function(){const _rk=RK;if(RK==='b')RK='m';const
    TOPS.forEach(t=>hb(t.kids,t===TOPS[2]));hb(SETK,false)}
   nApply();
   {const A=window.AIS;if(A){const [I,Rl]=A.kids;let io,ro;if(NOOVR||RK==='o'||!Object.keys(RT[RK]||{}).length&&!(PC[rpPerson(RK)]&&PC[rpPerson(RK)].k===RK)){io=RK==='o';ro=RK==='o'||RK==='m'}else{io=rpEff('N:初期設定/初期登録',RK);ro=rpEff('N:初期設定/役割',RK)}
-   I.__hide=io?0:1;Rl.__hide=ro?0:1;[I,Rl,A].forEach(n=>{n.staff=1;n.noOwner=0});A.__hide=(io||ro)?0:1}}
+   I.__hide=io?0:1;Rl.__hide=ro?0:1;[I,Rl,A].forEach(n=>{n.staff=1;n.noOwner=0});A.__hide=(io||ro)?0:1;
+   /* 経営者だけホームに「初期設定」。ほかの役割は「設定」の中に「役割」「初期登録」を出す（2026-12-21 Ten） */
+   const own=RK==='o';if(!own)A.__hide=1;[[window.MSR,ro],[window.MSI,io]].forEach(([n,on])=>{if(!n)return;n.__hide=(!own&&on)?0:1;n.staff=1;n.noOwner=0})}}
   [TOPS[0],TOPS[2],TOPS[3],SET].forEach(t=>t.__rh=RK==='o'?1:0);JIT.__hide=RK==='o'?0:1;JIT.staff=0;JIT.noOwner=0;TOPS[1].co=RK==='o'?'目標・損益・資金・会社':'目標・損益・資金';TOPS[1].n=RK==='o'?'経営':'目標と損益';{const iB=F.indexOf(TOPS[2]);if(iB>=0)F.splice(iB,1);F.splice(F.indexOf(TOPS[1])+1,0,TOPS[2])}SET.co=(RK==='o'||RK==='m')?'お店・レジ・紹介':'お店・レジ・契約'}
  {const g=SETK.find(n=>n.__oc);if(g){const co=g.kids.find(k=>k.n==='会社の情報');g.n=(co&&co.__hide)?'お店の決まり':'お店・会社';g.c=(co&&co.__hide)?'店舗・打刻・労働時間':'情報・給料日'}}
  /* 社員には「CSVで入れる」を出さない（2026-12-16 Ten） */
