@@ -1061,7 +1061,7 @@ function fit(nd){const d=nd._d,w=nd.offsetWidth,h=nd.offsetHeight;nd.style.trans
 function place(){inner.querySelectorAll('.node').forEach(nd=>{const [x,y]=pos(nd);nd.style.left=x+'px';nd.style.top=y+'px';fit(nd)});lines(false);orbit()}
 function mk(o,ang,can,d){const e=document.createElement('div');e.className='node'+(Math.sin(ang*Math.PI/180)<-.6?' up':'')+(o.warn?' warn':'')+(can?' ok':' off')+(d>80?' big':'');e._a=ang;e._o=o;e._d=d;
   e.style.setProperty('--d',d+'px');
-  e.innerHTML='<div class="disc">'+svg(o.i)+'</div><b>'+(ROLE==='s'&&o.s&&o.s.n?o.s.n:o.n)+'</b><span class="chip">'+(ROLE==='s'&&o.cs!==undefined?o.cs:(ROLE==='s'&&o.s&&o.s.c!==undefined?o.s.c:(o.co||o.c||'')))+'</span><span class="ck">✓</span>';return e}
+  e.innerHTML='<div class="disc">'+svg(o.i)+'</div><b>'+(ROLE==='s'&&o.s&&o.s.n?o.s.n:o.n)+'</b><span class="chip">'+String(ROLE==='s'&&o.cs!==undefined?o.cs:(ROLE==='s'&&o.s&&o.s.c!==undefined?o.s.c:(o.co||o.c||'')))+'</span><span class="ck">✓</span>';return e}
 function orbit(){const o=document.getElementById('orb');o.style.left=G.cx+'px';o.style.top=G.cy+'px';const r=(CUR&&inner.querySelector('.node')?rad(inner.querySelector('.node')):G.R);o.style.width=o.style.height=2*r+'px'}
 /* らせんの道すじ（中心から外へ / 外から中心へ） */
 function spiral(nd,out,turn){const [x,y]=pos(nd),r=rad(nd),a0=nd._a,K=[];
@@ -3650,6 +3650,10 @@ Object.assign(FN,{
  suSkip(){const x=SU[SUI];if(x.st!=='done')x.st='skip';suBackHome();toast(x.n+'は、あとで入れます',1800)}
 });
 function suBackHome(){const n=(SH&&SH.steps||[]).length;for(let i=0;i<n;i++)back1();setTimeout(()=>{suRe();const nx=document.querySelector('#sheet .su-r.nx');if(nx)nx.scrollIntoView({block:'center',behavior:'smooth'})},260)}
+
+/* ホームの丸の下の小さい字が画面の外にはみ出さないように、はみ出す分だけ内側へずらす */
+(function(){const fix=()=>{const W=(document.getElementById('ph')||document.body).getBoundingClientRect();document.querySelectorAll('#inner .node .chip').forEach(c=>{c.style.translate='';const r=c.getBoundingClientRect();if(!r.width)return;let dx=0;if(r.right>W.right-6)dx=W.right-6-r.right;if(r.left+dx<W.left+6)dx=W.left+6-r.left;if(dx)c.style.translate=dx+'px 0'})};
+ const go=()=>{requestAnimationFrame(fix);setTimeout(fix,950);setTimeout(fix,1900)};const t=()=>{const I=document.getElementById('inner');if(!I)return setTimeout(t,300);new MutationObserver(go).observe(I,{childList:true});go()};t();window.addEventListener('resize',go)})();
 function chatAtt(){const a=document.getElementById('cht');a.innerHTML=CATT.map((x,i)=>'<span class="chat1">'+(x.u?'<img src="'+x.u+'" alt="">':'<em>'+esc(x.n)+'</em>')+'<i data-c="rm" data-i="'+i+'">✕</i></span>').join('')}
 let CREC=null;
 function chatMic(t){const x=document.getElementById('chx');if(t.classList.contains('rec')){t.classList.remove('rec');x.placeholder='AIに相談する';if(CREC){try{CREC.stop()}catch(_){}CREC=null}else{x.value=(x.value?x.value+' ':'')+'来月の仕入れを減らすには？';x.dispatchEvent(new Event('input'))}return}
@@ -4159,7 +4163,7 @@ const TOPS=[
 {const K=TOPS[2].kids,a=K.findIndex(k=>k.n==='書類'),b=K.findIndex(k=>k.n==='支払い');[K[a],K[b]]=[K[b],K[a]]}
 const SETK=[Object.assign(G('お店・会社','設定/店舗・会社/会社の情報','情報・給料日',[L('会社の情報','設定/店舗・会社/会社の情報'),L('店舗の情報','設定/店舗・会社/店舗の情報'),L('店舗を追加','設定/店舗・会社/店舗を追加'),L('給料日','設定/店舗・会社/給料日'),L('売上の設定','設定/店舗・会社/売上の設定','税・昼夜'),L('打刻の設定','設定/レジ・打刻/打刻の設定','休憩・丸め'),L('労働時間','設定/レジ・打刻/労働時間','週の上限'),Object.defineProperty(Object.assign(L('変更の記録','設定/店舗・会社/変更の記録','経営者だけ'),{__own:1}),'__hide',{get:()=>RK!=='o',set(v){},enumerable:true})]),{__oc:1}),
  G('レジ','設定/レジ・打刻/レジとつなぐ/スマレジ','スマレジ・Square',[Object.defineProperty(L('スマレジ','設定/レジ・打刻/レジとつなぐ/スマレジ'),'c',{get:()=>RGS['スマレジ']?'つながっています':'つなぐ',set(v){},enumerable:true}),Object.defineProperty(L('Square','設定/レジ・打刻/レジとつなぐ/Square'),'c',{get:()=>RGS['Square']?'つながっています':'つなぐ',set(v){},enumerable:true})]),
- G('AI・データ','設定/AI・データ/AIに見せる範囲','範囲・出力',[L('自動でやること','設定/AI・データ/自動でやること','オン 7'),L('AIに見せる範囲','設定/AI・データ/AIに見せる範囲'),L('データ出力','設定/AI・データ/データ出力','Excel・PDF'),L('AI初期設定','設定/AI・データ/AI初期設定','撮るだけ')]),
+ G('AI・データ','設定/AI・データ/AIに見せる範囲','範囲・出力',[L('自動でやること','設定/AI・データ/自動でやること','オン 7'),L('AIに見せる範囲','設定/AI・データ/AIに見せる範囲'),L('データ出力','設定/AI・データ/データ出力','Excel・PDF')]),
  G('契約・料金','設定/契約・料金/料金とカード','月6,560円',[L('料金とカード','設定/契約・料金/料金とカード'),L('紹介する','設定/契約・料金/紹介する','1か月無料'),L('解約する','設定/契約・料金/解約する')]),
  L('言葉','設定/自分の設定/言葉','日本語・English')];
 const SAVES=[['売上表に保存','売上表/日報を撮る','日報（レジの締め）'],['経費に保存','経理/伝票を撮る','伝票・レシート'],['支払いに保存','経理/伝票を撮る','納品書・請求書'],['保管に保存','総務/書類/重要書類を撮る','重要書類（許可・契約）']];
@@ -4170,7 +4174,8 @@ const SET=find(F,'設定');SET.kids.forEach(n=>n.__mh=1);
 /* スタッフはホームの丸に「今やること」を置く（まん中のAIからは外す） */
 const TK0=AI.kids.find(n=>n.n==='今やること');const STODO=Object.assign({},TK0,{c:undefined,co:'お店から',cs:'今日のこと',staff:1,__stodo:1});
 const old=F.filter(t=>t!==SET);old.forEach(t=>t.__mh=1);const STODO2=Object.assign({},TK0,{staff:1,__stodo2:1});SETK.unshift(STODO2);SET.kids.push(...SETK);const JIT={n:'実務',i:'team',co:'店舗・バックオフィス・スタッフ',c:'店舗・バックオフィス・スタッフ',t:'jump',p:'JIT:',staff:0,__new:1,__jit:1};
-F.splice(0,F.length,...old,STODO,...TOPS,SET,JIT);
+const AIS=Object.assign(L('AI初期設定','設定/AI・データ/AI初期設定','撮るだけ'),{i:'wnd',co:'撮るだけ',staff:0,__top:1,__ais:1});window.AIS=AIS;
+F.splice(0,F.length,...old,STODO,...TOPS,SET,JIT,AIS);
 AI.kids.forEach(n=>{if(n.n!=='今やること')n.__mh=1});const tk=AI.kids.find(n=>n.n==='今やること');AI.kids.splice(0,AI.kids.length,...AI.kids.filter(n=>n.__mh),tk,...AIK);
 const R=()=>(RK==='o'||RK==='m'||RK==='b')?'o':'s';
 const cu=p=>{const q=p.split('/');let l=F;if(q[0]==='AI'){l=AI.kids;q.shift()}for(const nm of q){const nd=find(l,nm);if(!nd)return true;if(nd.__hide||(R()==='s'?!nd.staff:nd.noOwner))return false;l=nd.kids||[]}return true};
@@ -4346,6 +4351,7 @@ function nItems(){const out=[];const ST=TOPS[3];
  const w=(l,b,d,top)=>l.forEach(n=>{const nm=nName(n),p=b+'/'+nm;out.push({p,n:nm,d,top,kids:!!nKids(n).length,s0:1,def:true,mh:false,nd:n});if(nKids(n).length)w(nKids(n),p,d+1,top)});
  [TOPS[0],TOPS[1],TOPS[2],ST,SET].forEach(t=>{const lb=TOPLB(t),p='N:'+lb;out.push({p,n:lb,d:0,top:lb,kids:true,s0:1,def:true,mh:false,nd:t});
   const ks=t===SET?SETK.filter(k=>!k.__stodo2):nKids(t);if(t===ST&&!ks.includes(CKN))ks.unshift(CKN);w(ks,p,1,lb)});
+ out.push({p:'N:AI初期設定',n:'AI初期設定',d:0,top:'AI初期設定',kids:false,s0:1,def:true,mh:false,nd:window.AIS});
  out.push({p:'N:AI',n:'まん中のAI',d:0,top:'AI',kids:true,s0:1,def:true,mh:false,ai:1});
  [TK0,...AIK.filter(n=>!n.__cam)].forEach(n=>out.push({p:'N:AI/'+n.n,n:n.n,d:1,top:'AI',kids:false,s0:1,def:true,mh:false,ai:1,nd:n}));return out}
 function nKind(n){if(!n)return 'ALL';if(n===CKN||n===TK0||n.__find)return 'ALL';if(n.__own)return 'O';
@@ -4381,6 +4387,7 @@ const _ma=markAccess;markAccess=function(){const _rk=RK;if(RK==='b')RK='m';const
    const hb=(l,all)=>l.forEach(n=>{if(n.kids){hb(n.kids,all);if(n.__par||n.__top)n.__hide=n.kids.some(k=>!k.__hide)?0:1}else if(n.__tgt&&!all&&!OK.includes(n.__tgt))n.__hide=1});
    TOPS.forEach(t=>hb(t.kids,t===TOPS[2]));hb(SETK,false)}
   nApply();
+  {const A=window.AIS;if(A){const on=RK==='o'||(typeof rpEff==='function'&&rpEff('N:AI初期設定',RK));A.__hide=on?0:1;A.staff=on?1:0;A.noOwner=0}}
   [TOPS[0],TOPS[2],TOPS[3],SET].forEach(t=>t.__rh=RK==='o'?1:0);JIT.__hide=RK==='o'?0:1;JIT.staff=0;JIT.noOwner=0;TOPS[1].co=RK==='o'?'目標・損益・資金・会社':'目標・損益・資金';TOPS[1].n=RK==='o'?'経営':'目標と損益';{const iB=F.indexOf(TOPS[2]);if(iB>=0)F.splice(iB,1);F.splice(F.indexOf(TOPS[1])+1,0,TOPS[2])}SET.co=(RK==='o'||RK==='m')?'お店・レジ・紹介':'お店・レジ・契約'}
  {const g=SETK.find(n=>n.__oc);if(g){const co=g.kids.find(k=>k.n==='会社の情報');g.n=(co&&co.__hide)?'お店の決まり':'お店・会社';g.c=(co&&co.__hide)?'店舗・打刻・労働時間':'情報・給料日'}}
  /* 社員には「CSVで入れる」を出さない（2026-12-16 Ten） */
